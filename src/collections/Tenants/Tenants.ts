@@ -422,7 +422,7 @@ export const Tenants: CollectionConfig = {
               admin: {
                 rows: 16,
                 description:
-                  "Optional. The dishes as text, shown in the \"Text\" tab of the Menu page and read by search engines. A line starting with \"## \" starts a category, e.g. \"## Salads\"; every other line is one dish as \"Name | short description | price\" (description and price optional).",
+                  "Optional. The dishes as text, shown in the \"Text\" tab of the Menu page and read by search engines. A line starting with \"## \" starts a category, e.g. \"## Salads\"; every other line is one dish as \"Name | short description | price\" (description and price optional). Put ♥ after a name to mark a most-loved dish, as the hearts on the printed menu do, e.g. \"Kobe Steak ♥ | ... | 315\". Prices are in thousands of đồng: 165 shows as 165.000.",
               },
             },
           ],
