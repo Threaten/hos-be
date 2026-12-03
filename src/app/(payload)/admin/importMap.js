@@ -42,6 +42,7 @@ import { TenantSelector as TenantSelector_d6d5f193a167989e2ee7d14202901e62 } fro
 import { SessionKeeper as SessionKeeper_6886f47a630286593a9aa97c1a32d297 } from '@/components/SessionKeeper'
 import { TenantSelectionProvider as TenantSelectionProvider_d6d5f193a167989e2ee7d14202901e62 } from '@payloadcms/plugin-multi-tenant/rsc'
 import { SeoTodosView as SeoTodosView_ff979cac49ed4a8c2626a10aa47b5368 } from '@/components/admin/seo/SeoTodosView'
+import { SeoRankingsView as SeoRankingsView_954df8e450b8bd3b039f2357e2c9b8ca } from '@/components/admin/seo/SeoRankingsView'
 import { SeoCompetitorsView as SeoCompetitorsView_adcafdcebd76ecacd33adcb264128d58 } from '@/components/admin/seo/SeoCompetitorsView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
@@ -91,6 +92,7 @@ export const importMap = {
   "@/components/SessionKeeper#SessionKeeper": SessionKeeper_6886f47a630286593a9aa97c1a32d297,
   "@payloadcms/plugin-multi-tenant/rsc#TenantSelectionProvider": TenantSelectionProvider_d6d5f193a167989e2ee7d14202901e62,
   "@/components/admin/seo/SeoTodosView#SeoTodosView": SeoTodosView_ff979cac49ed4a8c2626a10aa47b5368,
+  "@/components/admin/seo/SeoRankingsView#SeoRankingsView": SeoRankingsView_954df8e450b8bd3b039f2357e2c9b8ca,
   "@/components/admin/seo/SeoCompetitorsView#SeoCompetitorsView": SeoCompetitorsView_adcafdcebd76ecacd33adcb264128d58,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

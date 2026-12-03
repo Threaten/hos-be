@@ -180,6 +180,36 @@
   text-align: right !important;
   white-space: nowrap;
 }
+.seo-rank {
+  font-weight: 700;
+}
+.seo-rank--p1 {
+  color: var(--theme-success-600);
+}
+.seo-rank--p2 {
+  color: var(--theme-warning-600, #b7791f);
+}
+.seo-rank--far {
+  color: var(--theme-elevation-800);
+  font-weight: 400;
+}
+.seo-rank--none {
+  color: var(--theme-elevation-500);
+  font-weight: 400;
+}
+.seo-trend--up {
+  color: var(--theme-success-600);
+  font-weight: 600;
+}
+.seo-trend--down {
+  color: var(--theme-error-500);
+  font-weight: 600;
+}
+.seo-page__stats .seo-page__no,
+.seo-page__stats .seo-trend--up,
+.seo-page__stats .seo-trend--down {
+  font-size: 12px;
+}
 .seo-page__page-title {
   display: block;
   margin-top: 2px;
