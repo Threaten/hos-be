@@ -5,6 +5,8 @@ import React from 'react'
 
 import { isSuperAdmin } from '@/access/isSuperAdmin'
 
+import { LastRun } from './LastRun'
+import { recentRuns } from './runs'
 import { SeoPage, NoAgentData } from './SeoPage'
 import { bullets, formatDate, Inline, readText, stateDir } from './shared'
 
@@ -33,11 +35,11 @@ export async function SeoTodosView(props: AdminViewServerProps) {
   // The to-do list and the run journal mention server problems, keys and logs: super admins only.
   // Everyone else sees the facts the agent needs.
   const superAdmin = isSuperAdmin(props.initPageResult.req.user as Parameters<typeof isSuperAdmin>[0])
-  const [todo, facts, journal, alert] = await Promise.all(
-    ['owner-todo.md', 'facts.md', 'journal.md', 'ALERT.md'].map((name) =>
-      readText(path.join(dir, name)),
-    ),
-  )
+  const [[todo, facts, journal, alert], runs] = await Promise.all([
+    Promise.all(['owner-todo.md', 'facts.md', 'journal.md', 'ALERT.md'].map((name) => readText(path.join(dir, name)))),
+    // Run reports mention server details too: super admins only.
+    superAdmin ? recentRuns() : Promise.resolve([]),
+  ])
 
   const todos = todo ? bullets(todo.text) : []
   const missingFacts = facts ? openFacts(facts.text) : []
@@ -64,6 +66,8 @@ export async function SeoTodosView(props: AdminViewServerProps) {
               <pre>{alertText}</pre>
             </div>
           ) : null}
+
+          {runs.length ? <LastRun runs={runs} /> : null}
 
           <div className="seo-page__grid">
             {superAdmin ? (
@@ -111,7 +115,8 @@ export async function SeoTodosView(props: AdminViewServerProps) {
             </div>
           </div>
 
-          {superAdmin && entry ? (
+          {/* Older servers without run logs: the newest journal entry instead. */}
+          {superAdmin && !runs.length && entry ? (
             <div className="seo-page__card">
               <h3>Last run{entry.title ? `: ${entry.title}` : ''}</h3>
               {journal ? (

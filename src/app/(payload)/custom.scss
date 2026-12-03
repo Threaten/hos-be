@@ -180,6 +180,106 @@
   text-align: right !important;
   white-space: nowrap;
 }
+/* SEO → Agent to-dos: the last run, highlighted at the top */
+.seo-run {
+  padding: 22px 26px 18px;
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: 8px;
+  background: var(--theme-elevation-50);
+  box-shadow: 0 1px 0 var(--theme-elevation-100);
+}
+.seo-run__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.seo-run__head h2 {
+  margin: 2px 0 0;
+  font-size: 22px;
+  line-height: 1.2;
+}
+.seo-run__eyebrow {
+  margin: 0;
+  color: var(--theme-elevation-600);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.seo-run__status {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.seo-run__status--ok {
+  background: var(--theme-success-100);
+  color: var(--theme-success-800);
+}
+.seo-run__status--failed {
+  background: var(--theme-error-100);
+  color: var(--theme-error-800);
+}
+.seo-run__status--running {
+  background: var(--theme-warning-100, var(--theme-elevation-150));
+  color: var(--theme-warning-800, var(--theme-elevation-800));
+}
+.seo-run__report {
+  max-width: 78ch;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.seo-run__report p {
+  margin: 0 0 10px;
+}
+.seo-run__report ul {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+.seo-run__report li {
+  margin-bottom: 4px;
+}
+.seo-run__more {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--theme-elevation-150);
+}
+.seo-run__more > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.seo-run__list {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.seo-run__list > li > details {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--theme-bg);
+}
+.seo-run__list > li > details > summary {
+  cursor: pointer;
+}
+.seo-run__list .seo-page__meta {
+  display: inline;
+}
+.seo-run__line {
+  display: block;
+  margin-top: 2px;
+  color: var(--theme-elevation-700);
+  font-size: 13px;
+}
+.seo-run__list .seo-run__report {
+  margin-top: 10px;
+}
 .seo-rank {
   font-weight: 700;
 }
