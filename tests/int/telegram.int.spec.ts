@@ -76,8 +76,9 @@ describe("Telegram notifications", () => {
       customer,
       branch,
     });
-    expect(notification).toContain("Guests: 4");
-    expect(notification).toContain("Special requests: Window table");
+    expect(notification).toBe(
+      "[House of Senses] - Nguyen Van An - 0901234567 - 4 pax - 19:30 - 15/07/2026 - Window table",
+    );
   });
 
   it("formats contact details without interpreting customer markup", () => {

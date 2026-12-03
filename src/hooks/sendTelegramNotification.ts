@@ -41,27 +41,25 @@ export const formatReservationNotification = ({
   customer: Customer | null;
   branch: Tenant | null;
 }): string => {
-  const reservationDateTime = new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "full",
+  const reservationDateTime = new Date(reservation.reservationDateTime);
+  const time = new Intl.DateTimeFormat("en-GB", {
     timeStyle: "short",
     timeZone: TELEGRAM_TIME_ZONE,
-  }).format(new Date(reservation.reservationDateTime));
+  }).format(reservationDateTime);
+  const date = new Intl.DateTimeFormat("en-GB", {
+    dateStyle: "short",
+    timeZone: TELEGRAM_TIME_ZONE,
+  }).format(reservationDateTime);
 
   return [
-    "🍽 New reservation",
-    "",
-    `Branch: ${valueOrFallback(branch?.name)}`,
-    `Customer: ${valueOrFallback(customer?.customerName)}`,
-    `Phone: ${valueOrFallback(customer?.customerPhone)}`,
-    `Date/time: ${reservationDateTime}`,
-    `Guests: ${reservation.numberOfGuests}`,
-    `Special requests: ${valueOrFallback(reservation.specialRequests)}`,
-    `Created at: ${new Intl.DateTimeFormat("vn-VN", {
-      dateStyle: "full",
-      timeStyle: "short",
-      timeZone: TELEGRAM_TIME_ZONE,
-    }).format(new Date(reservation.createdAt))}`,
-  ].join("\n");
+    `[${valueOrFallback(branch?.name)}]`,
+    valueOrFallback(customer?.customerName),
+    valueOrFallback(customer?.customerPhone),
+    `${reservation.numberOfGuests} pax`,
+    time,
+    date,
+    valueOrFallback(reservation.specialRequests),
+  ].join(" - ");
 };
 
 export const formatContactNotification = ({
