@@ -1438,7 +1438,10 @@ export interface HomeInformation {
   'Catch Phrase Image 1': string | Media;
   'Catch Phrase 2': string;
   'Catch Phrase Image 2': string | Media;
-  'Background Image (for Mobile)': string | Media;
+  /**
+   * Optional. A faint picture behind the home page on phones.
+   */
+  'Background Image (for Mobile)'?: (string | null) | Media;
   updatedAt?: string | null;
   createdAt?: string | null;
 }

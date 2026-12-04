@@ -9,7 +9,7 @@ import type { CollectionAfterDeleteHook, Field, Payload, PayloadRequest } from '
  *
  * `removeDeletedUploadReferences` runs after every delete in an upload collection (see
  * `cleanUpReferencesAfterDelete`), and once over everything with
- * `payload run src/scripts/cleanMediaReferences.ts` (add `--dry-run` to only list).
+ * `payload run src/scripts/cleanMediaReferences.ts` (with DRY_RUN=1 to only list).
  */
 
 type Dead = (collection: string, id: string) => boolean

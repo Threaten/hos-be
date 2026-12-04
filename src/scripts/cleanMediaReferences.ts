@@ -5,9 +5,9 @@ import { removeDeletedUploadReferences } from '../utilities/mediaReferences'
 /**
  * Removes every choice of a picture or file that was deleted from the library.
  *   payload run src/scripts/cleanMediaReferences.ts            (fix)
- *   payload run src/scripts/cleanMediaReferences.ts --dry-run  (only list)
+ *   DRY_RUN=1 payload run src/scripts/cleanMediaReferences.ts  (only list; payload run does not pass flags on)
  */
-const dryRun = process.argv.includes('--dry-run')
+const dryRun = Boolean(process.env.DRY_RUN) || process.argv.includes('--dry-run')
 const payload = await getPayload({ config })
 try {
   const reports = await removeDeletedUploadReferences(payload, { dryRun })

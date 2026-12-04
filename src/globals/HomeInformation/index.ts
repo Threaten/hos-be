@@ -75,7 +75,8 @@ const HomeInformation: GlobalConfig = {
       name: 'Background Image (for Mobile)',
       type: 'upload',
       relationTo: 'media',
-      required: true,
+      // Optional: the site has its own background when it is empty (e.g. after the picture is deleted)
+      admin: { description: 'Optional. A faint picture behind the home page on phones.' },
     }
   ],
 }
