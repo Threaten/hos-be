@@ -124,9 +124,13 @@ export default buildConfig({
       );
     }
   },
-  // Links in rich text: pages of the branch site or a typed address, never CMS records
+  // Short rich texts (What's new, notes, guide, answers): no pictures (photos have their own
+  // fields; only "How it began" takes pictures in its text), links to pages of the branch site
   editor: lexicalEditor({
-    features: ({ defaultFeatures }) => [...defaultFeatures.filter((f) => f.key !== "link"), pageLinkFeature()],
+    features: ({ defaultFeatures }) => [
+      ...defaultFeatures.filter((f) => f.key !== "link" && f.key !== "upload"),
+      pageLinkFeature(),
+    ],
   }),
 
   graphQL: {
