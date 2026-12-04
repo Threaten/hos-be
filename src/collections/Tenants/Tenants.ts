@@ -1,6 +1,7 @@
 import type { CollectionConfig, Field } from "payload";
 import { openingHoursRow } from "./openingHours";
 import { guideTab, vietnameseTab } from "./guide";
+import { richText, richTextPlain } from "../../fields/richTextField";
 
 import {
   FixedToolbarFeature,
@@ -247,12 +248,7 @@ export const Tenants: CollectionConfig = {
                         description: "Small heading beside the statement, above the Our story / Menu buttons.",
                       },
                     },
-                    {
-                      name: "galleryText",
-                      label: "Note text",
-                      type: "textarea",
-                      admin: { width: "50%" },
-                    },
+                    richText("galleryText", { label: "Note text" }),
                   ],
                 },
               ],
@@ -422,14 +418,12 @@ export const Tenants: CollectionConfig = {
                   admin: { description: "Optional. A poster or photo." },
                 },
                 { name: "title", type: "text", admin: { placeholder: "e.g. New autumn menu" } },
-                {
-                  name: "text",
-                  type: "textarea",
-                  admin: { rows: 4, description: "Optional. A few lines about it: what, when, price." },
+                richText("text", {
+                  description: "Optional. A few lines about it: what, when, price.",
                   // A slide needs something to show
                   validate: (value: unknown, { siblingData }: { siblingData: Record<string, unknown> }) =>
-                    value || siblingData?.src || siblingData?.title ? true : "Add an image, a title or some text",
-                },
+                    richTextPlain(value).trim() || siblingData?.src || siblingData?.title ? true : "Add an image, a title or some text",
+                }),
               ],
             },
             {
@@ -439,7 +433,7 @@ export const Tenants: CollectionConfig = {
               admin: {
                 rows: 16,
                 description:
-                  "Optional. The dishes as text, shown in the \"Text\" tab of the Menu page and read by search engines. A line starting with \"## \" starts a category, e.g. \"## Salads\"; every other line is one dish as \"Name | short description | price\" (description and price optional). Put ♥ after a name to mark a most-loved dish, as the hearts on the printed menu do, e.g. \"Kobe Steak ♥ | ... | 315\". Prices are in thousands of đồng: 165 shows as 165.000. A line starting with \"> \" is a note shown above the dishes, e.g. \"> Prices do not include 8% VAT\".",
+                  "Optional. The dishes as text, shown in the \"Text\" tab of the Menu page and read by search engines. A line starting with \"## \" starts a category, e.g. \"## Salads\"; every other line is one dish as \"Name | short description | price\" (description and price optional). Put ♥ after a name to mark a most-loved dish, as the hearts on the printed menu do, e.g. \"Kobe Steak ♥ | ... | 315\". Prices are in thousands of đồng, written as on the printed menu (165, not 165.000); say so in a note line. A line starting with \"> \" is a note shown above the dishes, e.g. \"> Prices do not include 8% VAT\".",
               },
             },
           ],

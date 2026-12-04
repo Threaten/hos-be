@@ -1,4 +1,5 @@
 import type { Field, Tab } from "payload";
+import { richText } from "../../fields/richTextField";
 
 /**
  * Text written for people searching for a place to eat (and for search engines):
@@ -8,7 +9,7 @@ import type { Field, Tab } from "payload";
  * these through the API, and everything it writes can be edited or cleared here.
  */
 
-/** Paragraphs separated by an empty line; an optional link under each block */
+/** A heading, rich text and an optional link under each block */
 const sectionsField = (description: string): Field => ({
   name: "sections",
   label: "Sections",
@@ -17,11 +18,7 @@ const sectionsField = (description: string): Field => ({
   admin: { initCollapsed: true, description },
   fields: [
     { name: "heading", type: "text" },
-    {
-      name: "body",
-      type: "textarea",
-      admin: { rows: 5, description: "Plain text. Leave an empty line between paragraphs." },
-    },
+    richText("body"),
     {
       type: "row",
       fields: [
@@ -45,7 +42,7 @@ const faqField = (description: string): Field => ({
   admin: { initCollapsed: true, description },
   fields: [
     { name: "question", type: "text" },
-    { name: "answer", type: "textarea", admin: { rows: 3 } },
+    richText("answer"),
   ],
 });
 
@@ -66,7 +63,7 @@ export const guideTab: Tab = {
             { name: "title", label: "Heading", type: "text", admin: { width: "50%" } },
           ],
         },
-        { name: "intro", label: "Introduction", type: "textarea", admin: { rows: 3 } },
+        richText("intro", { label: "Introduction" }),
         sectionsField("Short blocks, e.g. the food, the room, finding us in District 3, booking."),
         { name: "faqTitle", label: "Questions heading", type: "text", defaultValue: "Questions" },
         faqField("Real questions guests ask, with short, factual answers. Also shown to Google as FAQ data."),
@@ -115,7 +112,7 @@ export const vietnameseTab: Tab = {
             { name: "title", label: "Heading", type: "text", admin: { width: "50%" } },
           ],
         },
-        { name: "intro", label: "Introduction", type: "textarea", admin: { rows: 3 } },
+        richText("intro", { label: "Introduction" }),
         sectionsField("In Vietnamese: the food, the room, the address in Quận 3, booking."),
         { name: "faqTitle", label: "Questions heading", type: "text", defaultValue: "Câu hỏi thường gặp" },
         faqField("In Vietnamese. Also shown to Google as FAQ data."),

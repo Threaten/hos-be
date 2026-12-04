@@ -11,6 +11,7 @@ import { access } from "node:fs/promises";
 import gallery from "./gallery.json";
 import type { Tenant } from "../payload-types";
 import { fillMissing } from "./fillMissing";
+import { textToLexical } from "../fields/richTextField";
 
 const assets = fileURLToPath(new URL("./assets/", import.meta.url));
 type ContentCollection = "media" | "tenants";
@@ -126,8 +127,7 @@ export async function seed(payload: Payload) {
         shortAboutTitle: `Welcome to ${name}`,
         shortAboutText: description,
         galleryTitle: "A glimpse into our culinary world",
-        galleryText:
-          "Explore our spaces, dishes, and moments around the table.",
+        galleryText: textToLexical("Explore our spaces, dishes, and moments around the table.") as Tenant["galleryText"],
         ctaTitle: `Experience ${name} Today`,
         ctaText: "Join us for an unforgettable culinary journey.",
         aboutTitle: `About ${name}`,

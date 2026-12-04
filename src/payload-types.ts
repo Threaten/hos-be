@@ -278,7 +278,21 @@ export interface Tenant {
    * Small heading beside the statement, above the Our story / Menu buttons.
    */
   galleryTitle?: string | null;
-  galleryText?: string | null;
+  galleryText?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   ctaTitle?: string | null;
   ctaText?: string | null;
   photoSets?:
@@ -345,28 +359,67 @@ export interface Tenant {
         /**
          * Optional. A few lines about it: what, when, price.
          */
-        text?: string | null;
+        text?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
         id?: string | null;
       }[]
     | null;
   /**
-   * Optional. The dishes as text, shown in the "Text" tab of the Menu page and read by search engines. A line starting with "## " starts a category, e.g. "## Salads"; every other line is one dish as "Name | short description | price" (description and price optional). Put ♥ after a name to mark a most-loved dish, as the hearts on the printed menu do, e.g. "Kobe Steak ♥ | ... | 315". Prices are in thousands of đồng: 165 shows as 165.000.
+   * Optional. The dishes as text, shown in the "Text" tab of the Menu page and read by search engines. A line starting with "## " starts a category, e.g. "## Salads"; every other line is one dish as "Name | short description | price" (description and price optional). Put ♥ after a name to mark a most-loved dish, as the hearts on the printed menu do, e.g. "Kobe Steak ♥ | ... | 315". Prices are in thousands of đồng, written as on the printed menu (165, not 165.000); say so in a note line. A line starting with "> " is a note shown above the dishes, e.g. "> Prices do not include 8% VAT".
    */
   menuText?: string | null;
   guide?: {
     label?: string | null;
     title?: string | null;
-    intro?: string | null;
+    intro?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
     /**
      * Short blocks, e.g. the food, the room, finding us in District 3, booking.
      */
     sections?:
       | {
           heading?: string | null;
-          /**
-           * Plain text. Leave an empty line between paragraphs.
-           */
-          body?: string | null;
+          body?: {
+            root: {
+              type: string;
+              children: {
+                type: any;
+                version: number;
+                [k: string]: unknown;
+              }[];
+              direction: ('ltr' | 'rtl') | null;
+              format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+              indent: number;
+              version: number;
+            };
+            [k: string]: unknown;
+          } | null;
           linkLabel?: string | null;
           /**
            * A page of this site (/menu, /reservation…) or a full address.
@@ -382,7 +435,21 @@ export interface Tenant {
     faq?:
       | {
           question?: string | null;
-          answer?: string | null;
+          answer?: {
+            root: {
+              type: string;
+              children: {
+                type: any;
+                version: number;
+                [k: string]: unknown;
+              }[];
+              direction: ('ltr' | 'rtl') | null;
+              format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+              indent: number;
+              version: number;
+            };
+            [k: string]: unknown;
+          } | null;
           id?: string | null;
         }[]
       | null;
@@ -399,17 +466,42 @@ export interface Tenant {
     metaDescription?: string | null;
     label?: string | null;
     title?: string | null;
-    intro?: string | null;
+    intro?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
     /**
      * In Vietnamese: the food, the room, the address in Quận 3, booking.
      */
     sections?:
       | {
           heading?: string | null;
-          /**
-           * Plain text. Leave an empty line between paragraphs.
-           */
-          body?: string | null;
+          body?: {
+            root: {
+              type: string;
+              children: {
+                type: any;
+                version: number;
+                [k: string]: unknown;
+              }[];
+              direction: ('ltr' | 'rtl') | null;
+              format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+              indent: number;
+              version: number;
+            };
+            [k: string]: unknown;
+          } | null;
           linkLabel?: string | null;
           /**
            * A page of this site (/menu, /reservation…) or a full address.
@@ -425,7 +517,21 @@ export interface Tenant {
     faq?:
       | {
           question?: string | null;
-          answer?: string | null;
+          answer?: {
+            root: {
+              type: string;
+              children: {
+                type: any;
+                version: number;
+                [k: string]: unknown;
+              }[];
+              direction: ('ltr' | 'rtl') | null;
+              format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+              indent: number;
+              version: number;
+            };
+            [k: string]: unknown;
+          } | null;
           id?: string | null;
         }[]
       | null;
