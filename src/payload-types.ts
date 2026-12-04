@@ -204,11 +204,13 @@ export interface User {
   enableAPIKey?: boolean | null;
   apiKey?: string | null;
   apiKeyIndex?: string | null;
+  hasAPIKey?: boolean | null;
   email: string;
   resetPasswordToken?: string | null;
   resetPasswordExpiration?: string | null;
   salt?: string | null;
   hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
   loginAttempts?: number | null;
   lockUntil?: string | null;
   sessions?:
@@ -331,16 +333,24 @@ export interface Tenant {
       }[]
     | null;
   /**
-   * Event or new-menu posters. When there is at least one, they open in a pop-up the first time someone visits the home page.
+   * News, events or new dishes. When there is at least one slide, they open in a pop-up the first time someone visits the home page. A slide can be a poster, a title and text, or both.
    */
   newMenu?:
     | {
-        src: string | Media;
+        /**
+         * Optional. A poster or photo.
+         */
+        src?: (string | null) | Media;
+        title?: string | null;
+        /**
+         * Optional. A few lines about it: what, when, price.
+         */
+        text?: string | null;
         id?: string | null;
       }[]
     | null;
   /**
-   * Optional. The dishes as text, shown in the "Text" tab of the Menu page and read by search engines. A line starting with "## " starts a category, e.g. "## Salads"; every other line is one dish as "Name | short description | price" (description and price optional).
+   * Optional. The dishes as text, shown in the "Text" tab of the Menu page and read by search engines. A line starting with "## " starts a category, e.g. "## Salads"; every other line is one dish as "Name | short description | price" (description and price optional). Put ♥ after a name to mark a most-loved dish, as the hearts on the printed menu do, e.g. "Kobe Steak ♥ | ... | 315". Prices are in thousands of đồng: 165 shows as 165.000.
    */
   menuText?: string | null;
   guide?: {
@@ -425,9 +435,13 @@ export interface Tenant {
     englishLabel?: string | null;
   };
   /**
-   * One opening-hours description, shown when the branch is open.
+   * Every day, or Monday to Friday when weekend hours are filled in.
    */
   openingHours?: string | null;
+  /**
+   * Optional. Leave empty when the weekend is the same as weekdays.
+   */
+  weekendHours?: string | null;
   /**
    * Also what the footer map and every “directions” link search for.
    */
@@ -895,11 +909,13 @@ export interface UsersSelect<T extends boolean = true> {
   enableAPIKey?: T;
   apiKey?: T;
   apiKeyIndex?: T;
+  hasAPIKey?: T;
   email?: T;
   resetPasswordToken?: T;
   resetPasswordExpiration?: T;
   salt?: T;
   hash?: T;
+  resetPasswordRequestedAt?: T;
   loginAttempts?: T;
   lockUntil?: T;
   sessions?:
@@ -977,6 +993,8 @@ export interface TenantsSelect<T extends boolean = true> {
     | T
     | {
         src?: T;
+        title?: T;
+        text?: T;
         id?: T;
       };
   menuText?: T;
@@ -1036,6 +1054,7 @@ export interface TenantsSelect<T extends boolean = true> {
         englishLabel?: T;
       };
   openingHours?: T;
+  weekendHours?: T;
   address?: T;
   location?:
     | T

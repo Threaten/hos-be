@@ -1,5 +1,5 @@
 import type { CollectionConfig, Field } from "payload";
-import { openingHours } from "./openingHours";
+import { openingHoursRow } from "./openingHours";
 import { guideTab, vietnameseTab } from "./guide";
 
 import {
@@ -411,9 +411,26 @@ export const Tenants: CollectionConfig = {
               admin: {
                 initCollapsed: true,
                 description:
-                  "Event or new-menu posters. When there is at least one, they open in a pop-up the first time someone visits the home page.",
+                  "News, events or new dishes. When there is at least one slide, they open in a pop-up the first time someone visits the home page. A slide can be a poster, a title and text, or both.",
               },
-              fields: [{ name: "src", label: "Image", type: "upload", relationTo: "media", required: true }],
+              fields: [
+                {
+                  name: "src",
+                  label: "Image",
+                  type: "upload",
+                  relationTo: "media",
+                  admin: { description: "Optional. A poster or photo." },
+                },
+                { name: "title", type: "text", admin: { placeholder: "e.g. New autumn menu" } },
+                {
+                  name: "text",
+                  type: "textarea",
+                  admin: { rows: 4, description: "Optional. A few lines about it: what, when, price." },
+                  // A slide needs something to show
+                  validate: (value: unknown, { siblingData }: { siblingData: Record<string, unknown> }) =>
+                    value || siblingData?.src || siblingData?.title ? true : "Add an image, a title or some text",
+                },
+              ],
             },
             {
               name: "menuText",
@@ -437,7 +454,7 @@ export const Tenants: CollectionConfig = {
           label: "Visit & contact",
           description: "Shown in the header, home headline, footer map and contacts, and on the Contact and Reservation pages.",
           fields: [
-            openingHours,
+            openingHoursRow,
             {
               name: "address",
               type: "text",
