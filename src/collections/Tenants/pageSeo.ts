@@ -21,8 +21,9 @@ export const pageSeoField: Field = {
     description:
       "Optional. What Google shows for each page. Title: about 50–60 characters. Description: about 120–155 characters. Empty fields use a sensible default.",
   },
+  // The collapsible must not have a `name`: Payload treats any field with a name as data, so the
+  // form would look for meta.pages.menu.menu.title and show the saved meta.pages.menu.title as empty.
   fields: PAGES.map(({ name, label }) => ({
-    name,
     label,
     type: "collapsible",
     admin: { initCollapsed: true },
