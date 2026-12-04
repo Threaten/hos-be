@@ -278,6 +278,41 @@ export const Tenants: CollectionConfig = {
           ],
         },
 
+        // ─── What's new ──────────────────────────────────────────────────
+        // (stored as "newMenu": it began as new-menu posters; moving tabs keeps the data)
+        {
+          label: "What's new",
+          fields: [
+            {
+              name: "newMenu",
+              label: "What's new",
+              type: "array",
+              labels: { singular: "Slide", plural: "Slides" },
+              admin: {
+                initCollapsed: true,
+                description:
+                  "News, events or new dishes. When there is at least one slide, they open in a pop-up the first time someone visits the home page. A slide can be a poster, a title and text, or both.",
+              },
+              fields: [
+                {
+                  name: "src",
+                  label: "Image",
+                  type: "upload",
+                  relationTo: "media",
+                  admin: { description: "Optional. A poster or photo." },
+                },
+                { name: "title", type: "text", admin: { placeholder: "e.g. New autumn menu" } },
+                richText("text", {
+                  description: "Optional. A few lines about it: what, when, price.",
+                  // A slide needs something to show
+                  validate: (value: unknown, { siblingData }: { siblingData: Record<string, unknown> }) =>
+                    richTextPlain(value).trim() || siblingData?.src || siblingData?.title ? true : "Add an image, a title or some text",
+                }),
+              ],
+            },
+          ],
+        },
+
         // ─── Photos ──────────────────────────────────────────────────────
         {
           label: "Photos",
@@ -398,33 +433,6 @@ export const Tenants: CollectionConfig = {
                   "Optional. Upload each page as an image, in order, to use instead of the file above. Sharper on phones than a PDF.",
               },
               fields: [{ name: "image", type: "upload", relationTo: "media", required: true }],
-            },
-            {
-              name: "newMenu",
-              label: "What's new",
-              type: "array",
-              labels: { singular: "Slide", plural: "Slides" },
-              admin: {
-                initCollapsed: true,
-                description:
-                  "News, events or new dishes. When there is at least one slide, they open in a pop-up the first time someone visits the home page. A slide can be a poster, a title and text, or both.",
-              },
-              fields: [
-                {
-                  name: "src",
-                  label: "Image",
-                  type: "upload",
-                  relationTo: "media",
-                  admin: { description: "Optional. A poster or photo." },
-                },
-                { name: "title", type: "text", admin: { placeholder: "e.g. New autumn menu" } },
-                richText("text", {
-                  description: "Optional. A few lines about it: what, when, price.",
-                  // A slide needs something to show
-                  validate: (value: unknown, { siblingData }: { siblingData: Record<string, unknown> }) =>
-                    richTextPlain(value).trim() || siblingData?.src || siblingData?.title ? true : "Add an image, a title or some text",
-                }),
-              ],
             },
             {
               name: "menuText",

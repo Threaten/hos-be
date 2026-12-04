@@ -295,6 +295,37 @@ export interface Tenant {
   } | null;
   ctaTitle?: string | null;
   ctaText?: string | null;
+  /**
+   * News, events or new dishes. When there is at least one slide, they open in a pop-up the first time someone visits the home page. A slide can be a poster, a title and text, or both.
+   */
+  newMenu?:
+    | {
+        /**
+         * Optional. A poster or photo.
+         */
+        src?: (string | null) | Media;
+        title?: string | null;
+        /**
+         * Optional. A few lines about it: what, when, price.
+         */
+        text?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        id?: string | null;
+      }[]
+    | null;
   photoSets?:
     | {
         /**
@@ -343,37 +374,6 @@ export interface Tenant {
   menuPages?:
     | {
         image: string | Media;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * News, events or new dishes. When there is at least one slide, they open in a pop-up the first time someone visits the home page. A slide can be a poster, a title and text, or both.
-   */
-  newMenu?:
-    | {
-        /**
-         * Optional. A poster or photo.
-         */
-        src?: (string | null) | Media;
-        title?: string | null;
-        /**
-         * Optional. A few lines about it: what, when, price.
-         */
-        text?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
         id?: string | null;
       }[]
     | null;
@@ -1076,6 +1076,14 @@ export interface TenantsSelect<T extends boolean = true> {
   galleryText?: T;
   ctaTitle?: T;
   ctaText?: T;
+  newMenu?:
+    | T
+    | {
+        src?: T;
+        title?: T;
+        text?: T;
+        id?: T;
+      };
   photoSets?:
     | T
     | {
@@ -1093,14 +1101,6 @@ export interface TenantsSelect<T extends boolean = true> {
     | T
     | {
         image?: T;
-        id?: T;
-      };
-  newMenu?:
-    | T
-    | {
-        src?: T;
-        title?: T;
-        text?: T;
         id?: T;
       };
   menuText?: T;
