@@ -2,13 +2,13 @@ import type { CollectionConfig, Field } from "payload";
 import { openingHoursRow } from "./openingHours";
 import { guideTab, vietnameseTab } from "./guide";
 import { richText, richTextPlain } from "../../fields/richTextField";
+import { pageLinkFeature } from "../../fields/pageLink";
 
 import {
   FixedToolbarFeature,
   HeadingFeature,
   HorizontalRuleFeature,
   InlineToolbarFeature,
-  LinkFeature,
   lexicalEditor,
   EXPERIMENTAL_TableFeature,
 } from "@payloadcms/richtext-lexical";
@@ -360,12 +360,12 @@ export const Tenants: CollectionConfig = {
               type: "richText",
               editor: lexicalEditor({
                 features: ({ defaultFeatures }) => [
-                  ...defaultFeatures,
+                  ...defaultFeatures.filter((f) => f.key !== "link"),
                   HeadingFeature({ enabledHeadingSizes: ["h1", "h2", "h3", "h4", "h5", "h6"] }),
                   FixedToolbarFeature({}),
                   InlineToolbarFeature(),
                   HorizontalRuleFeature(),
-                  LinkFeature(),
+                  pageLinkFeature(),
                   EXPERIMENTAL_TableFeature(),
                 ],
               }),

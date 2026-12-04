@@ -1,3 +1,4 @@
+import { pageLinkFeature } from "./fields/pageLink";
 import { mongooseAdapter } from "@payloadcms/db-mongodb";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import path from "path";
@@ -123,7 +124,10 @@ export default buildConfig({
       );
     }
   },
-  editor: lexicalEditor({}),
+  // Links in rich text: pages of the branch site or a typed address, never CMS records
+  editor: lexicalEditor({
+    features: ({ defaultFeatures }) => [...defaultFeatures.filter((f) => f.key !== "link"), pageLinkFeature()],
+  }),
 
   graphQL: {
     schemaOutputFile: path.resolve(dirname, "generated-schema.graphql"),
