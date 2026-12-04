@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { anyone } from '@/access/roles'
 import { allowAnywhere, hideUnless } from '@/access/permissions'
+import { cleanUpReferencesAfterDelete } from '@/utilities/mediaReferences'
 
 const Media: CollectionConfig = {
   slug: 'media',
@@ -20,6 +21,8 @@ const Media: CollectionConfig = {
     delete: allowAnywhere('media', 'delete'),
   },
   admin: { useAsTitle: 'filename', hidden: hideUnless('media') },
+  // A deleted picture is taken out of every field that had it chosen
+  hooks: { afterDelete: [cleanUpReferencesAfterDelete] },
   fields: [
     { name: 'alt', type: 'text' },
     { name: 'caption', type: 'text' },
