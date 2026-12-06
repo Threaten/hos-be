@@ -119,6 +119,33 @@ export const Tenants: CollectionConfig = {
               type: "row",
               fields: [
                 {
+                  name: "otherNames",
+                  label: "Other names",
+                  type: "text",
+                  hasMany: true,
+                  admin: {
+                    width: "50%",
+                    description:
+                      "Other names guests know the branch by, e.g. Red Bistro. Google reads them so a search for any of them finds this site.",
+                  },
+                },
+                {
+                  name: "otherDomains",
+                  label: "Other addresses",
+                  type: "text",
+                  hasMany: true,
+                  admin: {
+                    width: "50%",
+                    description:
+                      "Other subdomains that should open this site, e.g. red-bistro. Visitors and Google are sent to the main address above.",
+                  },
+                },
+              ],
+            },
+            {
+              type: "row",
+              fields: [
+                {
                   name: "mainColor",
                   type: "text",
                   label: "Branch colour",

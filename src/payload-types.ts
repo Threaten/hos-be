@@ -241,6 +241,14 @@ export interface Tenant {
    */
   domain: string;
   /**
+   * Other names guests know the branch by, e.g. Red Bistro. Google reads them so a search for any of them finds this site.
+   */
+  otherNames?: string[] | null;
+  /**
+   * Other subdomains that should open this site, e.g. red-bistro. Visitors and Google are sent to the main address above.
+   */
+  otherDomains?: string[] | null;
+  /**
    * The only accent colour on the site: headline, links, buttons and the menu wheel. Pick something dark enough to read on cream.
    */
   mainColor?: string | null;
@@ -1150,6 +1158,8 @@ export interface MediaSelect<T extends boolean = true> {
 export interface TenantsSelect<T extends boolean = true> {
   name?: T;
   domain?: T;
+  otherNames?: T;
+  otherDomains?: T;
   mainColor?: T;
   logo?: T;
   topbarNotification?:
