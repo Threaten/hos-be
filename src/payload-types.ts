@@ -566,6 +566,23 @@ export interface Tenant {
   tiktok?: string | null;
   youtube?: string | null;
   /**
+   * A private event, a holiday, a full house: add the day (or a run of days) and the booking form greys it out and shows the note. Bookings made by staff here in the admin are still allowed. Past days can stay; they are ignored.
+   */
+  closedDates?:
+    | {
+        from: string;
+        /**
+         * For more than one day in a row; the last day closed.
+         */
+        to?: string | null;
+        /**
+         * Shown next to the day on the booking form. Optional.
+         */
+        reason?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * One slice of the wheel each, in this order; every slice is equally likely. Keep labels short (two or three words). Name a prize “Try Again” for a no-win slice.
    */
   spinWheelPrizes?:
@@ -1174,6 +1191,14 @@ export interface TenantsSelect<T extends boolean = true> {
   facebook?: T;
   tiktok?: T;
   youtube?: T;
+  closedDates?:
+    | T
+    | {
+        from?: T;
+        to?: T;
+        reason?: T;
+        id?: T;
+      };
   spinWheelPrizes?:
     | T
     | {
