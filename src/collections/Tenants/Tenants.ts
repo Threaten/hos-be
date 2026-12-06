@@ -1,7 +1,6 @@
 import type { CollectionConfig, Field } from "payload";
 import { openingHoursRow } from "./openingHours";
 import { guideTab, vietnameseTab } from "./guide";
-import { bookingsTab } from "./closedDates";
 import { richText, richTextPlain } from "../../fields/richTextField";
 import { pageLinkFeature } from "../../fields/pageLink";
 
@@ -528,9 +527,6 @@ export const Tenants: CollectionConfig = {
             },
           ],
         },
-
-        // ─── Bookings: days without website bookings ─────────────────────
-        bookingsTab,
 
         // ─── Lucky wheel ─────────────────────────────────────────────────
         {

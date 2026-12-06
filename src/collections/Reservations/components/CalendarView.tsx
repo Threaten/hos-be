@@ -191,8 +191,18 @@ const CalendarView: React.FC<BeforeListClientProps> = (props) => {
             Events are color-coded by branch/location
           </div>
         </div>
-        <div style={{ fontSize: '13px', color: '#666' }}>
-          Total Reservations: {events.length}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+          <div style={{ fontSize: '13px', color: '#666' }}>
+            Total Reservations: {events.length}
+          </div>
+          {/* Private events, holidays: days the website takes no bookings */}
+          <a
+            href="/admin/collections/closed-days"
+            className="btn btn--style-secondary btn--size-small"
+            style={{ margin: 0 }}
+          >
+            Days without bookings
+          </a>
         </div>
       </div>
       <div style={{ 

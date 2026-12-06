@@ -72,6 +72,7 @@ export interface Config {
     tenants: Tenant;
     customers: Customer;
     reservations: Reservation;
+    'closed-days': ClosedDay;
     'contact-messages': ContactMessage;
     'spin-history': SpinHistory;
     vouchers: Voucher;
@@ -99,6 +100,7 @@ export interface Config {
     tenants: TenantsSelect<false> | TenantsSelect<true>;
     customers: CustomersSelect<false> | CustomersSelect<true>;
     reservations: ReservationsSelect<false> | ReservationsSelect<true>;
+    'closed-days': ClosedDaysSelect<false> | ClosedDaysSelect<true>;
     'contact-messages': ContactMessagesSelect<false> | ContactMessagesSelect<true>;
     'spin-history': SpinHistorySelect<false> | SpinHistorySelect<true>;
     vouchers: VouchersSelect<false> | VouchersSelect<true>;
@@ -566,23 +568,6 @@ export interface Tenant {
   tiktok?: string | null;
   youtube?: string | null;
   /**
-   * A private event, a holiday, a full house: add the day (or a run of days) and the booking form greys it out and shows the note. Bookings made by staff here in the admin are still allowed. Past days can stay; they are ignored.
-   */
-  closedDates?:
-    | {
-        from: string;
-        /**
-         * For more than one day in a row; the last day closed.
-         */
-        to?: string | null;
-        /**
-         * Shown next to the day on the booking form. Optional.
-         */
-        reason?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
    * One slice of the wheel each, in this order; every slice is equally likely. Keep labels short (two or three words). Name a prize “Try Again” for a no-win slice.
    */
   spinWheelPrizes?:
@@ -766,6 +751,28 @@ export interface ContactMessage {
   createdAt: string;
 }
 /**
+ * A private event, a holiday, a full house: add the day (or a run of days) and the booking form greys it out and shows the note. Bookings added by staff in the admin are still allowed. Past days can stay; they are ignored.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "closed-days".
+ */
+export interface ClosedDay {
+  id: string;
+  branch: string | Tenant;
+  from: string;
+  /**
+   * For more than one day in a row; the last day closed.
+   */
+  to?: string | null;
+  /**
+   * Shown next to the day on the booking form. Optional.
+   */
+  reason?: string | null;
+  title?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Recorded by the lucky wheel page on each spin. Entries cannot be added or changed here.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -924,6 +931,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'reservations';
         value: string | Reservation;
+      } | null)
+    | ({
+        relationTo: 'closed-days';
+        value: string | ClosedDay;
       } | null)
     | ({
         relationTo: 'contact-messages';
@@ -1191,14 +1202,6 @@ export interface TenantsSelect<T extends boolean = true> {
   facebook?: T;
   tiktok?: T;
   youtube?: T;
-  closedDates?:
-    | T
-    | {
-        from?: T;
-        to?: T;
-        reason?: T;
-        id?: T;
-      };
   spinWheelPrizes?:
     | T
     | {
@@ -1274,6 +1277,19 @@ export interface ReservationsSelect<T extends boolean = true> {
   specialRequests?: T;
   branch?: T;
   status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "closed-days_select".
+ */
+export interface ClosedDaysSelect<T extends boolean = true> {
+  branch?: T;
+  from?: T;
+  to?: T;
+  reason?: T;
+  title?: T;
   updatedAt?: T;
   createdAt?: T;
 }
