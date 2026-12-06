@@ -17,6 +17,7 @@ import { pageSeoField } from "./collections/Tenants/pageSeo";
 
 import { Settings } from "./globals/Settings";
 import HomeInformation from "./globals/HomeInformation";
+import PrivacyPolicy from "./globals/PrivacyPolicy";
 
 import Media from "./collections/Media";
 import { Tenants } from "./collections/Tenants/Tenants";
@@ -24,6 +25,7 @@ import { Customers } from "./collections/Customers";
 import { Reservations } from "./collections/Reservations";
 import { ClosedDays } from "./collections/ClosedDays";
 import { Articles } from "./collections/Articles";
+import { DataRequests } from "./collections/DataRequests";
 import { ContactMessages } from "./collections/ContactMessages";
 import { SpinHistory } from "./collections/SpinHistory";
 import { Vouchers } from "./collections/Vouchers";
@@ -101,13 +103,14 @@ export default buildConfig({
     Reservations,
     ClosedDays,
     ContactMessages,
+    DataRequests,
     SpinHistory,
     Vouchers,
     VoucherReasons,
     Roles,
     AuditLogs,
   ],
-  globals: [Settings, HomeInformation],
+  globals: [Settings, HomeInformation, PrivacyPolicy],
   db: mongooseAdapter({
     url: process.env.DATABASE_URL as string,
   }),

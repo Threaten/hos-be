@@ -75,6 +75,7 @@ export interface Config {
     reservations: Reservation;
     'closed-days': ClosedDay;
     'contact-messages': ContactMessage;
+    'data-requests': DataRequest;
     'spin-history': SpinHistory;
     vouchers: Voucher;
     'voucher-reasons': VoucherReason;
@@ -104,6 +105,7 @@ export interface Config {
     reservations: ReservationsSelect<false> | ReservationsSelect<true>;
     'closed-days': ClosedDaysSelect<false> | ClosedDaysSelect<true>;
     'contact-messages': ContactMessagesSelect<false> | ContactMessagesSelect<true>;
+    'data-requests': DataRequestsSelect<false> | DataRequestsSelect<true>;
     'spin-history': SpinHistorySelect<false> | SpinHistorySelect<true>;
     vouchers: VouchersSelect<false> | VouchersSelect<true>;
     'voucher-reasons': VoucherReasonsSelect<false> | VoucherReasonsSelect<true>;
@@ -122,10 +124,12 @@ export interface Config {
   globals: {
     settings: Setting;
     'home-information': HomeInformation;
+    'privacy-policy': PrivacyPolicy;
   };
   globalsSelect: {
     settings: SettingsSelect<false> | SettingsSelect<true>;
     'home-information': HomeInformationSelect<false> | HomeInformationSelect<true>;
+    'privacy-policy': PrivacyPolicySelect<false> | PrivacyPolicySelect<true>;
   };
   locale: null;
   widgets: {
@@ -801,6 +805,18 @@ export interface Reservation {
   specialRequests?: string | null;
   branch: string | Tenant;
   status: 'Pending' | 'Confirmed' | 'Cancelled';
+  /**
+   * Recorded when the guest sent the form on the website.
+   */
+  consent?: {
+    dataProcessing?: boolean | null;
+    recordedAt?: string | null;
+    /**
+     * The policy's "Last updated" date at that moment.
+     */
+    policyVersion?: string | null;
+    language?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -814,6 +830,18 @@ export interface ContactMessage {
   message?: string | null;
   branch: string | Tenant;
   status: 'Pending' | 'Confirmed' | 'Cancelled';
+  /**
+   * Recorded when the guest sent the form on the website.
+   */
+  consent?: {
+    dataProcessing?: boolean | null;
+    recordedAt?: string | null;
+    /**
+     * The policy's "Last updated" date at that moment.
+     */
+    policyVersion?: string | null;
+    language?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -836,6 +864,31 @@ export interface ClosedDay {
    */
   reason?: string | null;
   title?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Guests asking to see, correct or delete their personal data, or to withdraw consent. Answer each one promptly and note what was done.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "data-requests".
+ */
+export interface DataRequest {
+  id: string;
+  name: string;
+  phone: string;
+  email?: string | null;
+  requestType: 'access' | 'correct' | 'delete' | 'withdraw' | 'other';
+  details?: string | null;
+  /**
+   * The branch site the request was sent from.
+   */
+  branch?: (string | null) | Tenant;
+  status: 'new' | 'in-progress' | 'done';
+  /**
+   * For the team: what you changed or deleted, and when you told the guest.
+   */
+  handlingNote?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1010,6 +1063,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'contact-messages';
         value: string | ContactMessage;
+      } | null)
+    | ({
+        relationTo: 'data-requests';
+        value: string | DataRequest;
       } | null)
     | ({
         relationTo: 'spin-history';
@@ -1369,6 +1426,14 @@ export interface ReservationsSelect<T extends boolean = true> {
   specialRequests?: T;
   branch?: T;
   status?: T;
+  consent?:
+    | T
+    | {
+        dataProcessing?: T;
+        recordedAt?: T;
+        policyVersion?: T;
+        language?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1394,6 +1459,30 @@ export interface ContactMessagesSelect<T extends boolean = true> {
   message?: T;
   branch?: T;
   status?: T;
+  consent?:
+    | T
+    | {
+        dataProcessing?: T;
+        recordedAt?: T;
+        policyVersion?: T;
+        language?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "data-requests_select".
+ */
+export interface DataRequestsSelect<T extends boolean = true> {
+  name?: T;
+  phone?: T;
+  email?: T;
+  requestType?: T;
+  details?: T;
+  branch?: T;
+  status?: T;
+  handlingNote?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1579,6 +1668,188 @@ export interface HomeInformation {
   createdAt?: string | null;
 }
 /**
+ * Privacy policy, terms of use and company details on every branch site, and the consent line on its forms.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "privacy-policy".
+ */
+export interface PrivacyPolicy {
+  id: string;
+  en: {
+    /**
+     * The heading of the policy, also its name in the footer.
+     */
+    title: string;
+    /**
+     * One or two sentences under the heading, and the description in Google results.
+     */
+    summary?: string | null;
+    body: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    };
+    updatedOn?: string | null;
+    /**
+     * In English, shown above the booking and contact buttons and followed by a link to this policy. Sending the form records the guest's consent. E.g. "By sending this form, you agree to our".
+     */
+    consent: string;
+    /**
+     * At the end of the policy: guests ask to see, correct or delete their details. Answers arrive under Data requests.
+     */
+    requestForm?: {
+      /**
+       * Leave empty to leave the form out.
+       */
+      title?: string | null;
+      intro?: string | null;
+      nameLabel?: string | null;
+      phoneLabel?: string | null;
+      emailLabel?: string | null;
+      typeLabel?: string | null;
+      detailsLabel?: string | null;
+      types?: {
+        access?: string | null;
+        correct?: string | null;
+        delete?: string | null;
+        withdraw?: string | null;
+        other?: string | null;
+      };
+      submitLabel?: string | null;
+      successText?: string | null;
+    };
+  };
+  vi: {
+    /**
+     * The heading of the policy, also its name in the footer.
+     */
+    title: string;
+    /**
+     * One or two sentences under the heading, and the description in Google results.
+     */
+    summary?: string | null;
+    body: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    };
+    updatedOn?: string | null;
+    /**
+     * In Vietnamese, shown above the booking and contact buttons and followed by a link to this policy. Sending the form records the guest's consent. E.g. "By sending this form, you agree to our".
+     */
+    consent: string;
+    /**
+     * At the end of the policy: guests ask to see, correct or delete their details. Answers arrive under Data requests.
+     */
+    requestForm?: {
+      /**
+       * Leave empty to leave the form out.
+       */
+      title?: string | null;
+      intro?: string | null;
+      nameLabel?: string | null;
+      phoneLabel?: string | null;
+      emailLabel?: string | null;
+      typeLabel?: string | null;
+      detailsLabel?: string | null;
+      types?: {
+        access?: string | null;
+        correct?: string | null;
+        delete?: string | null;
+        withdraw?: string | null;
+        other?: string | null;
+      };
+      submitLabel?: string | null;
+      successText?: string | null;
+    };
+  };
+  termsEn: {
+    /**
+     * The heading of the terms of use, also its name in the footer.
+     */
+    title: string;
+    /**
+     * One or two sentences under the heading, and the description in Google results.
+     */
+    summary?: string | null;
+    body: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    };
+    updatedOn?: string | null;
+  };
+  termsVi: {
+    /**
+     * The heading of the terms of use, also its name in the footer.
+     */
+    title: string;
+    /**
+     * One or two sentences under the heading, and the description in Google results.
+     */
+    summary?: string | null;
+    body: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    };
+    updatedOn?: string | null;
+  };
+  company?: {
+    /**
+     * As on the business registration certificate.
+     */
+    legalName?: string | null;
+    taxCode?: string | null;
+    representative?: string | null;
+    address?: string | null;
+    phone?: string | null;
+    email?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "settings_select".
  */
@@ -1607,6 +1878,103 @@ export interface HomeInformationSelect<T extends boolean = true> {
   'Catch Phrase 2'?: T;
   'Catch Phrase Image 2'?: T;
   'Background Image (for Mobile)'?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "privacy-policy_select".
+ */
+export interface PrivacyPolicySelect<T extends boolean = true> {
+  en?:
+    | T
+    | {
+        title?: T;
+        summary?: T;
+        body?: T;
+        updatedOn?: T;
+        consent?: T;
+        requestForm?:
+          | T
+          | {
+              title?: T;
+              intro?: T;
+              nameLabel?: T;
+              phoneLabel?: T;
+              emailLabel?: T;
+              typeLabel?: T;
+              detailsLabel?: T;
+              types?:
+                | T
+                | {
+                    access?: T;
+                    correct?: T;
+                    delete?: T;
+                    withdraw?: T;
+                    other?: T;
+                  };
+              submitLabel?: T;
+              successText?: T;
+            };
+      };
+  vi?:
+    | T
+    | {
+        title?: T;
+        summary?: T;
+        body?: T;
+        updatedOn?: T;
+        consent?: T;
+        requestForm?:
+          | T
+          | {
+              title?: T;
+              intro?: T;
+              nameLabel?: T;
+              phoneLabel?: T;
+              emailLabel?: T;
+              typeLabel?: T;
+              detailsLabel?: T;
+              types?:
+                | T
+                | {
+                    access?: T;
+                    correct?: T;
+                    delete?: T;
+                    withdraw?: T;
+                    other?: T;
+                  };
+              submitLabel?: T;
+              successText?: T;
+            };
+      };
+  termsEn?:
+    | T
+    | {
+        title?: T;
+        summary?: T;
+        body?: T;
+        updatedOn?: T;
+      };
+  termsVi?:
+    | T
+    | {
+        title?: T;
+        summary?: T;
+        body?: T;
+        updatedOn?: T;
+      };
+  company?:
+    | T
+    | {
+        legalName?: T;
+        taxCode?: T;
+        representative?: T;
+        address?: T;
+        phone?: T;
+        email?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

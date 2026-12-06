@@ -2,10 +2,12 @@ import type { CollectionConfig } from 'payload'
 import { anyone } from '@/access/roles'
 import { allowAt, hideUnless } from '@/access/permissions'
 import { sendContactTelegramNotification } from '@/hooks/sendTelegramNotification'
+import { consentField, recordConsent } from '@/fields/consent'
 
 export const ContactMessages: CollectionConfig = {
   slug: 'contact-messages',
   hooks: {
+    beforeValidate: [recordConsent],
     afterChange: [sendContactTelegramNotification],
   },
   access: {
@@ -44,5 +46,6 @@ export const ContactMessages: CollectionConfig = {
       defaultValue: 'Pending',
       required: true,
     },
+    consentField,
   ],
 }

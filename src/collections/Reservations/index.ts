@@ -2,6 +2,7 @@ import { APIError, type CollectionBeforeValidateHook, type CollectionConfig } fr
 import { closedDateFor, restaurantDateKey } from '@/collections/ClosedDays'
 import { allowAt, allowCreateAt, hideUnless } from '@/access/permissions'
 import { sendReservationTelegramNotification } from '@/hooks/sendTelegramNotification'
+import { consentField, recordConsent } from '@/fields/consent'
 
 /**
  * The website can't book a day the branch has marked closed for bookings (Days without
@@ -35,7 +36,7 @@ const refuseClosedDays: CollectionBeforeValidateHook = async ({ data, operation,
 export const Reservations: CollectionConfig = {
   slug: 'reservations',
   hooks: {
-    beforeValidate: [refuseClosedDays],
+    beforeValidate: [refuseClosedDays, recordConsent],
     afterChange: [sendReservationTelegramNotification],
   },
   access: {
@@ -104,5 +105,6 @@ export const Reservations: CollectionConfig = {
       defaultValue: 'Pending',
       required: true,
     },
+    consentField,
   ],
 }
