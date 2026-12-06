@@ -23,6 +23,7 @@ import { Tenants } from "./collections/Tenants/Tenants";
 import { Customers } from "./collections/Customers";
 import { Reservations } from "./collections/Reservations";
 import { ClosedDays } from "./collections/ClosedDays";
+import { Articles } from "./collections/Articles";
 import { ContactMessages } from "./collections/ContactMessages";
 import { SpinHistory } from "./collections/SpinHistory";
 import { Vouchers } from "./collections/Vouchers";
@@ -95,6 +96,7 @@ export default buildConfig({
     Users,
     Media,
     Tenants,
+    Articles,
     Customers,
     Reservations,
     ClosedDays,

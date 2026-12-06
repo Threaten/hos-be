@@ -70,6 +70,7 @@ export interface Config {
     users: User;
     media: Media;
     tenants: Tenant;
+    articles: Article;
     customers: Customer;
     reservations: Reservation;
     'closed-days': ClosedDay;
@@ -98,6 +99,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     tenants: TenantsSelect<false> | TenantsSelect<true>;
+    articles: ArticlesSelect<false> | ArticlesSelect<true>;
     customers: CustomersSelect<false> | CustomersSelect<true>;
     reservations: ReservationsSelect<false> | ReservationsSelect<true>;
     'closed-days': ClosedDaysSelect<false> | ClosedDaysSelect<true>;
@@ -702,6 +704,63 @@ export interface Role {
   createdAt: string;
 }
 /**
+ * Articles on the branch website: Vietnamese ones at /vi/bai-viet, English ones at /journal. Write about real evenings, dishes and occasions; every claim must be true for the branch.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles".
+ */
+export interface Article {
+  id: string;
+  /**
+   * The heading on the page. Say what the article is about, in the words people search with.
+   */
+  title: string;
+  /**
+   * One or two sentences under the heading, in lists, and in search results when no search description is set.
+   */
+  excerpt?: string | null;
+  /**
+   * A real photo of the branch, its food or its guests.
+   */
+  cover?: (string | null) | Media;
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Optional. The title in Google results; the heading is used when empty.
+   */
+  metaTitle?: string | null;
+  /**
+   * Optional. The text under the title in Google results; the summary is used when empty.
+   */
+  metaDescription?: string | null;
+  branch: string | Tenant;
+  /**
+   * The language the article is written in.
+   */
+  language: 'vi' | 'en';
+  /**
+   * The end of the web address, e.g. nha-hang-hen-ho-quan-3. Made from the title when empty.
+   */
+  slug?: string | null;
+  publishedAt: string;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "customers".
  */
@@ -923,6 +982,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'tenants';
         value: string | Tenant;
+      } | null)
+    | ({
+        relationTo: 'articles';
+        value: string | Article;
       } | null)
     | ({
         relationTo: 'customers';
@@ -1253,6 +1316,25 @@ export interface TenantsSelect<T extends boolean = true> {
   allowPublicRead?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles_select".
+ */
+export interface ArticlesSelect<T extends boolean = true> {
+  title?: T;
+  excerpt?: T;
+  cover?: T;
+  body?: T;
+  metaTitle?: T;
+  metaDescription?: T;
+  branch?: T;
+  language?: T;
+  slug?: T;
+  publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
