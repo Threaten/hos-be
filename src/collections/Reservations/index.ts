@@ -3,6 +3,7 @@ import { closedDateFor, restaurantDateKey } from '@/collections/ClosedDays'
 import { allowAt, allowCreateAt, hideUnless } from '@/access/permissions'
 import { sendReservationTelegramNotification } from '@/hooks/sendTelegramNotification'
 import { consentField, recordConsent } from '@/fields/consent'
+import { letterEndpoint, setLetterCode } from './letter'
 
 /**
  * The website can't book a day the branch has marked closed for bookings (Days without
@@ -37,6 +38,7 @@ export const Reservations: CollectionConfig = {
   slug: 'reservations',
   hooks: {
     beforeValidate: [refuseClosedDays, recordConsent],
+    beforeChange: [setLetterCode],
     afterChange: [sendReservationTelegramNotification],
   },
   access: {
@@ -47,6 +49,7 @@ export const Reservations: CollectionConfig = {
     update: allowAt('reservations', 'update'),
     delete: allowAt('reservations', 'delete'),
   },
+  endpoints: [letterEndpoint],
   admin: {
     useAsTitle: 'customer',
     hidden: hideUnless('reservations'),
@@ -104,6 +107,18 @@ export const Reservations: CollectionConfig = {
       options: ['Pending', 'Confirmed', 'Cancelled'],
       defaultValue: 'Pending',
       required: true,
+    },
+    {
+      name: 'letterCode',
+      label: 'Booking no.',
+      type: 'text',
+      index: true,
+      access: { update: () => false },
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description: 'Given when the booking is made. The guest sees it on the confirmation letter the website shows after booking.',
+      },
     },
     consentField,
   ],

@@ -810,6 +810,10 @@ export interface Reservation {
   branch: string | Tenant;
   status: 'Pending' | 'Confirmed' | 'Cancelled';
   /**
+   * Given when the booking is made. The guest sees it on the confirmation letter the website shows after booking.
+   */
+  letterCode?: string | null;
+  /**
    * Recorded when the guest sent the form on the website.
    */
   consent?: {
@@ -1431,6 +1435,7 @@ export interface ReservationsSelect<T extends boolean = true> {
   specialRequests?: T;
   branch?: T;
   status?: T;
+  letterCode?: T;
   consent?:
     | T
     | {
