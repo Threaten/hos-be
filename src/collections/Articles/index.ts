@@ -1,4 +1,4 @@
-import type { Access, CollectionBeforeValidateHook, CollectionConfig } from "payload";
+import type { Access, CollectionAfterChangeHook, CollectionBeforeValidateHook, CollectionConfig, Where } from "payload";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { allowAt, can, hideUnless } from "@/access/permissions";
 import { pageLinkFeature } from "@/fields/pageLink";
@@ -58,6 +58,35 @@ const checkSlug: CollectionBeforeValidateHook = async ({ data, originalDoc, req 
   return data;
 };
 
+/**
+ * The two language versions of an article point at each other: setting "The same article in
+ * the other language" on one sets it on the other too, and clears the old partner's link.
+ */
+const pairTranslation: CollectionAfterChangeHook = async ({ doc, previousDoc, req, context }) => {
+  if (context?.pairing) return doc;
+  const now = branchId(doc.translation);
+  const before = branchId(previousDoc?.translation);
+  if (now === before) return doc;
+  const set = async (id: string, value: string | null) => {
+    try {
+      await req.payload.update({
+        collection: "articles",
+        id,
+        data: { translation: value },
+        depth: 0,
+        overrideAccess: true,
+        context: { pairing: true },
+        req,
+      });
+    } catch {
+      // The other article is gone: nothing to link back
+    }
+  };
+  if (before) await set(before, null);
+  if (now) await set(now, String(doc.id));
+  return doc;
+};
+
 /** New article: the branch must be one whose website the person may edit */
 const createAccess: Access = ({ req, data }) => {
   const user = req.user as User | null;
@@ -80,7 +109,7 @@ export const Articles: CollectionConfig = {
     update: allowAt("branch", "update"),
     delete: allowAt("branch", "update"),
   },
-  hooks: { beforeValidate: [checkSlug] },
+  hooks: { beforeValidate: [checkSlug], afterChange: [pairTranslation] },
   admin: {
     useAsTitle: "title",
     hidden: hideUnless("branch"),
@@ -163,6 +192,23 @@ export const Articles: CollectionConfig = {
         { label: "English", value: "en" },
       ],
       admin: { position: "sidebar", description: "The language the article is written in." },
+    },
+    {
+      name: "translation",
+      label: "Same article in the other language",
+      type: "relationship",
+      relationTo: "articles",
+      // Same branch, the other language
+      filterOptions: ({ data }): Where => ({
+        and: [
+          { branch: { equals: branchId(data?.branch) } },
+          { language: { not_equals: data?.language ?? "vi" } },
+        ],
+      }),
+      admin: {
+        position: "sidebar",
+        description: "The English or Vietnamese version of this article. The two pages link to each other, and search engines show each reader their language.",
+      },
     },
     {
       name: "slug",

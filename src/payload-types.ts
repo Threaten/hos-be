@@ -241,7 +241,7 @@ export interface Tenant {
    */
   name: string;
   /**
-   * Subdomain of houseofsenses.vn, e.g. red-space → red-space.houseofsenses.vn.
+   * Subdomain of houseofsenses.vn, e.g. red-bistro → red-bistro.houseofsenses.vn.
    */
   domain: string;
   /**
@@ -271,7 +271,7 @@ export interface Tenant {
     message?: string | null;
   };
   /**
-   * The very large words at the top, shown in lowercase. Use an underscore where the line should break, e.g. red_space.
+   * The very large words at the top, shown in lowercase. Use an underscore where the line should break, e.g. red_bistro.
    */
   heroTitle: string;
   /**
@@ -763,6 +763,10 @@ export interface Article {
    * The language the article is written in.
    */
   language: 'vi' | 'en';
+  /**
+   * The English or Vietnamese version of this article. The two pages link to each other, and search engines show each reader their language.
+   */
+  translation?: (string | null) | Article;
   /**
    * The end of the web address, e.g. nha-hang-hen-ho-quan-3. Made from the title when empty.
    */
@@ -1397,6 +1401,7 @@ export interface ArticlesSelect<T extends boolean = true> {
   metaDescription?: T;
   branch?: T;
   language?: T;
+  translation?: T;
   slug?: T;
   publishedAt?: T;
   updatedAt?: T;

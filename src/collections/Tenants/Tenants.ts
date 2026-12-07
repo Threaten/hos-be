@@ -108,9 +108,9 @@ export const Tenants: CollectionConfig = {
                   index: true,
                   admin: {
                     width: "50%",
-                    placeholder: "red-space",
+                    placeholder: "red-bistro",
                     description:
-                      "Subdomain of houseofsenses.vn, e.g. red-space → red-space.houseofsenses.vn.",
+                      "Subdomain of houseofsenses.vn, e.g. red-bistro → red-bistro.houseofsenses.vn.",
                   },
                 },
               ],
@@ -212,9 +212,9 @@ export const Tenants: CollectionConfig = {
                   type: "text",
                   required: true,
                   admin: {
-                    placeholder: "red_space",
+                    placeholder: "red_bistro",
                     description:
-                      "The very large words at the top, shown in lowercase. Use an underscore where the line should break, e.g. red_space.",
+                      "The very large words at the top, shown in lowercase. Use an underscore where the line should break, e.g. red_bistro.",
                   },
                 },
                 {
@@ -389,7 +389,7 @@ export const Tenants: CollectionConfig = {
                   name: "aboutTitle",
                   label: "Headline",
                   type: "text",
-                  admin: { width: "50%", placeholder: "about red space" },
+                  admin: { width: "50%", placeholder: "about red bistro" },
                 },
                 {
                   name: "aboutSubtitle",
