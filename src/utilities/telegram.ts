@@ -4,15 +4,7 @@ const TELEGRAM_REQUEST_TIMEOUT_MS = 5_000;
 interface TelegramSendMessageResponse {
   ok: boolean;
   description?: string;
-  /** Set when the group was upgraded to a supergroup: its chat id changed to this one */
-  parameters?: { migrate_to_chat_id?: number };
 }
-
-/**
- * When a Telegram group becomes a supergroup its chat id changes. The new id is
- * remembered here so notifications keep arriving until TELEGRAM_CHAT_ID is updated.
- */
-let migratedChatId: { from: string; to: string } | null = null;
 
 export interface TelegramConfig {
   botToken: string;
@@ -45,7 +37,6 @@ export const sendTelegramMessage = async (
   config: TelegramConfig | null = getTelegramConfig(),
 ): Promise<TelegramSendResult> => {
   if (!config) return "not-configured";
-  const chatId = migratedChatId?.from === config.chatId ? migratedChatId.to : config.chatId;
 
   let response: Response;
 
@@ -56,7 +47,7 @@ export const sendTelegramMessage = async (
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          chat_id: chatId,
+          chat_id: config.chatId,
           text,
         }),
         signal: AbortSignal.timeout(TELEGRAM_REQUEST_TIMEOUT_MS),
@@ -70,15 +61,6 @@ export const sendTelegramMessage = async (
   const result = (await response.json().catch(() => null)) as
     | TelegramSendMessageResponse
     | null;
-
-  const newChatId = result?.parameters?.migrate_to_chat_id;
-  if (!result?.ok && newChatId && String(newChatId) !== chatId) {
-    migratedChatId = { from: config.chatId, to: String(newChatId) };
-    console.warn(
-      `Telegram group was upgraded to a supergroup: set TELEGRAM_CHAT_ID=${newChatId} (sending there meanwhile)`,
-    );
-    return sendTelegramMessage(text, config);
-  }
 
   if (!response.ok || !result?.ok) {
     const details = result?.description
