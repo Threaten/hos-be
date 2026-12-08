@@ -529,6 +529,15 @@ export const Tenants: CollectionConfig = {
               ],
             },
             {
+              name: "priceRange",
+              label: "Price range per person",
+              type: "text",
+              admin: {
+                placeholder: "250.000–500.000 ₫",
+                description: "What one guest usually spends. Only used for search engines (Google may show it next to the name). Leave empty if unsure.",
+              },
+            },
+            {
               type: "collapsible",
               label: "Social links",
               admin: {

@@ -577,6 +577,10 @@ export interface Tenant {
   };
   phone?: string | null;
   email?: string | null;
+  /**
+   * What one guest usually spends. Only used for search engines (Google may show it next to the name). Leave empty if unsure.
+   */
+  priceRange?: string | null;
   instagram?: string | null;
   facebook?: string | null;
   tiktok?: string | null;
@@ -1336,6 +1340,7 @@ export interface TenantsSelect<T extends boolean = true> {
       };
   phone?: T;
   email?: T;
+  priceRange?: T;
   instagram?: T;
   facebook?: T;
   tiktok?: T;
