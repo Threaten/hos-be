@@ -4,7 +4,6 @@ import type {
   Reservation,
   Tenant,
 } from "@/payload-types";
-import { sendTelegramMessage } from "@/utilities/telegram";
 import { sendZaloMessage } from "@/utilities/zalo";
 import type { CollectionAfterChangeHook, PayloadRequest } from "payload";
 
@@ -80,26 +79,6 @@ export const formatContactNotification = ({
     `Message: ${valueOrFallback(contactMessage.message)}`,
   ].join("\n");
 
-const deliverTelegramNotification = async (
-  message: string,
-  req: PayloadRequest,
-): Promise<void> => {
-  try {
-    const result = await sendTelegramMessage(message);
-
-    if (result === "not-configured") {
-      req.payload.logger.warn(
-        "Telegram notification skipped because TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID are not configured",
-      );
-    }
-  } catch (error) {
-    req.payload.logger.error(
-      { err: error },
-      "Failed to send Telegram notification",
-    );
-  }
-};
-
 const deliverZaloNotification = async (
   message: string,
   req: PayloadRequest,
@@ -137,10 +116,8 @@ export const sendReservationTelegramNotification: CollectionAfterChangeHook<
       branch,
     });
 
-    await Promise.all([
-      deliverTelegramNotification(message, req),
-      deliverZaloNotification(message, req),
-    ]);
+    // Staff get new bookings and notes on Zalo only (owner, 2026-12-08: Telegram dropped)
+    await deliverZaloNotification(message, req);
   } catch (error) {
     req.payload.logger.error(
       { err: error },
@@ -168,10 +145,8 @@ export const sendContactTelegramNotification: CollectionAfterChangeHook<
       branch,
     });
 
-    await Promise.all([
-      deliverTelegramNotification(message, req),
-      deliverZaloNotification(message, req),
-    ]);
+    // Staff get new bookings and notes on Zalo only (owner, 2026-12-08: Telegram dropped)
+    await deliverZaloNotification(message, req);
   } catch (error) {
     req.payload.logger.error(
       { err: error },

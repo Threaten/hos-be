@@ -1,7 +1,6 @@
 import type { CollectionAfterChangeHook, CollectionBeforeValidateHook, CollectionConfig } from "payload";
 import { anyone } from "@/access/roles";
 import { allowAt, hideUnless } from "@/access/permissions";
-import { sendTelegramMessage } from "@/utilities/telegram";
 import { sendZaloMessage } from "@/utilities/zalo";
 
 /**
@@ -39,7 +38,7 @@ const notifyTeam: CollectionAfterChangeHook = async ({ doc, operation, req }) =>
   ]
     .filter(Boolean)
     .join("\n");
-  await Promise.allSettled([sendTelegramMessage(message), sendZaloMessage(message)]).then((results) =>
+  await Promise.allSettled([sendZaloMessage(message)]).then((results) =>
     results.forEach((r) => r.status === "rejected" && req.payload.logger.error({ err: r.reason }, "Data request notice failed")),
   );
   return doc;
