@@ -269,6 +269,10 @@ export interface Tenant {
      * Keep it to one short sentence; it wraps on phones.
      */
     message?: string | null;
+    /**
+     * Shown on the Vietnamese pages (/vi). Leave empty to show the English message there too.
+     */
+    messageVi?: string | null;
   };
   /**
    * The very large words at the top, shown in lowercase. Use an underscore where the line should break, e.g. red_bistro.
@@ -1237,6 +1241,7 @@ export interface TenantsSelect<T extends boolean = true> {
     | {
         enabled?: T;
         message?: T;
+        messageVi?: T;
       };
   heroTitle?: T;
   heroSubtitle?: T;

@@ -192,6 +192,15 @@ export const Tenants: CollectionConfig = {
                     condition: (_, siblingData) => siblingData?.enabled,
                   },
                 },
+                {
+                  name: "messageVi",
+                  type: "text",
+                  label: "Message (Vietnamese)",
+                  admin: {
+                    description: "Shown on the Vietnamese pages (/vi). Leave empty to show the English message there too.",
+                    condition: (_, siblingData) => siblingData?.enabled,
+                  },
+                },
               ],
             },
           ],
