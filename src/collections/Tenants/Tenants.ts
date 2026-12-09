@@ -559,6 +559,12 @@ export const Tenants: CollectionConfig = {
                     { name: "youtube", type: "text", admin: { width: "50%", placeholder: "https://youtube.com/@…" } },
                   ],
                 },
+                {
+                  type: "row",
+                  fields: [
+                    { name: "threads", type: "text", admin: { width: "50%", placeholder: "https://www.threads.com/@…" } },
+                  ],
+                },
               ],
             },
           ],

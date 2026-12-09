@@ -585,6 +585,7 @@ export interface Tenant {
   facebook?: string | null;
   tiktok?: string | null;
   youtube?: string | null;
+  threads?: string | null;
   /**
    * One slice of the wheel each, in this order; every slice is equally likely. Keep labels short (two or three words). Name a prize “Try Again” for a no-win slice.
    */
@@ -1345,6 +1346,7 @@ export interface TenantsSelect<T extends boolean = true> {
   facebook?: T;
   tiktok?: T;
   youtube?: T;
+  threads?: T;
   spinWheelPrizes?:
     | T
     | {
