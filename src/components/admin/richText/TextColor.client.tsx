@@ -70,7 +70,7 @@ function ColorPanel({ editor, presets }: { editor: LexicalEditor; presets: TextC
     >
       <div style={{ fontSize: 12, fontWeight: 600 }}>Text colour</div>
       {presets.length > 0 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{presets.map((p) => swatch(p.value, p.label))}</div>
+        <div style={{ display: 'grid', gap: 6, gridTemplateColumns: 'repeat(8, 24px)' }}>{presets.map((p) => swatch(p.value, p.label))}</div>
       )}
       <div style={{ alignItems: 'center', display: 'flex', gap: 6 }}>
         <input
