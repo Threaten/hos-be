@@ -610,6 +610,23 @@ export interface Tenant {
     hours?: string | null;
     hoursVi?: string | null;
     /**
+     * What came out of the oven, for the shop page and the Red Bistro home page. Shown on the day it is dated and the next day, then hidden until it is updated.
+     */
+    today?: {
+      date?: string | null;
+      items?:
+        | {
+            nameVi: string;
+            /**
+             * Leave empty when it is the same.
+             */
+            name?: string | null;
+            price?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    /**
      * Real photos of the shop and its bakes. The first is the large one.
      */
     photos?: (string | Media)[] | null;
@@ -1437,6 +1454,19 @@ export interface TenantsSelect<T extends boolean = true> {
         introVi?: T;
         hours?: T;
         hoursVi?: T;
+        today?:
+          | T
+          | {
+              date?: T;
+              items?:
+                | T
+                | {
+                    nameVi?: T;
+                    name?: T;
+                    price?: T;
+                    id?: T;
+                  };
+            };
         photos?: T;
         threads?: T;
         instagram?: T;

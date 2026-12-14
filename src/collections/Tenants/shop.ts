@@ -54,6 +54,34 @@ export const shopTab: Tab = {
           ],
         },
         {
+          name: "today",
+          type: "group",
+          label: "Today's bakes",
+          admin: {
+            description:
+              "What came out of the oven, for the shop page and the Red Bistro home page. Shown on the day it is dated and the next day, then hidden until it is updated.",
+          },
+          fields: [
+            { name: "date", type: "date", label: "Baked on", admin: { date: { pickerAppearance: "dayOnly", displayFormat: "dd/MM/yyyy" } } },
+            {
+              name: "items",
+              type: "array",
+              label: "Bakes",
+              labels: { singular: "Bake", plural: "Bakes" },
+              fields: [
+                {
+                  type: "row",
+                  fields: [
+                    { name: "nameVi", type: "text", label: "Name (Vietnamese)", required: true, admin: { width: "40%", placeholder: "Pâté chaud" } },
+                    { name: "name", type: "text", label: "Name (English)", admin: { width: "40%", description: "Leave empty when it is the same." } },
+                    { name: "price", type: "text", label: "Price", admin: { width: "20%", placeholder: "35.000 ₫" } },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
           name: "photos",
           type: "upload",
           relationTo: "media",
