@@ -2,6 +2,7 @@ import type { Access, CollectionAfterChangeHook, CollectionBeforeValidateHook, C
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { allowAt, can, hideUnless } from "@/access/permissions";
 import { pageLinkFeature } from "@/fields/pageLink";
+import { textColorFeature } from "@/fields/textColors";
 import type { User } from "@/payload-types";
 
 /**
@@ -147,7 +148,7 @@ export const Articles: CollectionConfig = {
       required: true,
       // Articles may hold photos between paragraphs; links go to pages of the branch site
       editor: lexicalEditor({
-        features: ({ defaultFeatures }) => [...defaultFeatures.filter((f) => f.key !== "link"), pageLinkFeature()],
+        features: ({ defaultFeatures }) => [...defaultFeatures.filter((f) => f.key !== "link"), pageLinkFeature(), textColorFeature()],
       }),
     },
     {

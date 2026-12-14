@@ -3,6 +3,7 @@ import { openingHoursRow } from "./openingHours";
 import { guideTab, vietnameseTab } from "./guide";
 import { richText, richTextPlain } from "../../fields/richTextField";
 import { pageLinkFeature } from "../../fields/pageLink";
+import { textColorFeature } from "../../fields/textColors";
 
 import {
   FixedToolbarFeature,
@@ -437,6 +438,7 @@ export const Tenants: CollectionConfig = {
                   InlineToolbarFeature(),
                   HorizontalRuleFeature(),
                   pageLinkFeature(),
+                  textColorFeature(),
                   EXPERIMENTAL_TableFeature(),
                 ],
               }),

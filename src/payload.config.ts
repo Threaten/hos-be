@@ -1,4 +1,5 @@
 import { pageLinkFeature } from "./fields/pageLink";
+import { textColorFeature } from "./fields/textColors";
 import { mongooseAdapter } from "@payloadcms/db-mongodb";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import path from "path";
@@ -137,6 +138,7 @@ export default buildConfig({
     features: ({ defaultFeatures }) => [
       ...defaultFeatures.filter((f) => f.key !== "link" && f.key !== "upload"),
       pageLinkFeature(),
+      textColorFeature(),
     ],
   }),
 
