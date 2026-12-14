@@ -1,6 +1,7 @@
 import type { CollectionConfig, Field } from "payload";
 import { openingHoursRow } from "./openingHours";
 import { guideTab, vietnameseTab } from "./guide";
+import { shopTab } from "./shop";
 import { richText, richTextPlain } from "../../fields/richTextField";
 import { pageLinkFeature } from "../../fields/pageLink";
 import { textColorFeature } from "../../fields/textColors";
@@ -488,6 +489,7 @@ export const Tenants: CollectionConfig = {
         // ─── Guide & FAQ, Vietnamese page (search) ───────────────────────
         guideTab,
         vietnameseTab,
+        shopTab,
 
         // ─── Visit & contact ─────────────────────────────────────────────
         {

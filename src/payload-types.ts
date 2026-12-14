@@ -71,6 +71,7 @@ export interface Config {
     media: Media;
     tenants: Tenant;
     articles: Article;
+    'shop-posts': ShopPost;
     customers: Customer;
     reservations: Reservation;
     'closed-days': ClosedDay;
@@ -101,6 +102,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     tenants: TenantsSelect<false> | TenantsSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
+    'shop-posts': ShopPostsSelect<false> | ShopPostsSelect<true>;
     customers: CustomersSelect<false> | CustomersSelect<true>;
     reservations: ReservationsSelect<false> | ReservationsSelect<true>;
     'closed-days': ClosedDaysSelect<false> | ClosedDaysSelect<true>;
@@ -560,6 +562,69 @@ export interface Tenant {
     switchLabel?: string | null;
     englishLabel?: string | null;
   };
+  shop?: {
+    enabled?: boolean | null;
+    name?: string | null;
+    /**
+     * Letters, numbers and dashes. The page is at /butter-club and /vi/butter-club.
+     */
+    slug?: string | null;
+    kind?: string | null;
+    kindVi?: string | null;
+    /**
+     * A few short paragraphs: who bakes, what, how.
+     */
+    intro?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    /**
+     * Written in Vietnamese, not translated word for word.
+     */
+    introVi?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    hours?: string | null;
+    hoursVi?: string | null;
+    /**
+     * Real photos of the shop and its bakes. The first is the large one.
+     */
+    photos?: (string | Media)[] | null;
+    threads?: string | null;
+    instagram?: string | null;
+    /**
+     * Shown when the shop has not posted for 5 days.
+     */
+    noNews?: string | null;
+    noNewsVi?: string | null;
+    metaTitle?: string | null;
+    metaTitleVi?: string | null;
+    metaDescription?: string | null;
+    metaDescriptionVi?: string | null;
+  };
   /**
    * Every day, or Monday to Friday when weekend hours are filled in.
    */
@@ -784,6 +849,27 @@ export interface Article {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * The shop's Threads posts, copied every hour. The newest show on the shop page; tick Hide to keep one off the site.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shop-posts".
+ */
+export interface ShopPost {
+  id: string;
+  /**
+   * The post, with the shop's own replies under it.
+   */
+  text?: string | null;
+  images?: (string | Media)[] | null;
+  hidden?: boolean | null;
+  postedAt: string;
+  permalink?: string | null;
+  threadsId?: string | null;
+  branch: string | Tenant;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1066,6 +1152,10 @@ export interface PayloadLockedDocument {
         value: string | Article;
       } | null)
     | ({
+        relationTo: 'shop-posts';
+        value: string | ShopPost;
+      } | null)
+    | ({
         relationTo: 'customers';
         value: string | Customer;
       } | null)
@@ -1335,6 +1425,28 @@ export interface TenantsSelect<T extends boolean = true> {
         switchLabel?: T;
         englishLabel?: T;
       };
+  shop?:
+    | T
+    | {
+        enabled?: T;
+        name?: T;
+        slug?: T;
+        kind?: T;
+        kindVi?: T;
+        intro?: T;
+        introVi?: T;
+        hours?: T;
+        hoursVi?: T;
+        photos?: T;
+        threads?: T;
+        instagram?: T;
+        noNews?: T;
+        noNewsVi?: T;
+        metaTitle?: T;
+        metaTitleVi?: T;
+        metaDescription?: T;
+        metaDescriptionVi?: T;
+      };
   openingHours?: T;
   weekendHours?: T;
   address?: T;
@@ -1423,6 +1535,21 @@ export interface ArticlesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shop-posts_select".
+ */
+export interface ShopPostsSelect<T extends boolean = true> {
+  text?: T;
+  images?: T;
+  hidden?: T;
+  postedAt?: T;
+  permalink?: T;
+  threadsId?: T;
+  branch?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

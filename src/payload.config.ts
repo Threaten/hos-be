@@ -22,6 +22,7 @@ import PrivacyPolicy from "./globals/PrivacyPolicy";
 
 import Media from "./collections/Media";
 import { Tenants } from "./collections/Tenants/Tenants";
+import { ShopPosts } from "./collections/ShopPosts";
 import { Customers } from "./collections/Customers";
 import { Reservations } from "./collections/Reservations";
 import { ClosedDays } from "./collections/ClosedDays";
@@ -100,6 +101,7 @@ export default buildConfig({
     Media,
     Tenants,
     Articles,
+    ShopPosts,
     Customers,
     Reservations,
     ClosedDays,
