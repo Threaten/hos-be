@@ -35,7 +35,7 @@ export const ShopPosts: CollectionConfig = {
     hidden: hideUnless("branch"),
     defaultColumns: ["text", "postedAt", "hidden", "branch"],
     description:
-      "The shop's Threads posts, copied every hour. The newest show on the shop page; tick Hide to keep one off the site.",
+      "The shop's Threads posts, copied until 15/12/2026. Kept for the record; the shop page no longer shows them (owner: a landing page of the bakes and their photos).",
   },
   fields: [
     { name: "text", type: "textarea", admin: { description: "The post, with the shop's own replies under it." } },

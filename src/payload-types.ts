@@ -610,22 +610,26 @@ export interface Tenant {
     hours?: string | null;
     hoursVi?: string | null;
     /**
-     * What came out of the oven, for the shop page and the Red Bistro home page. Shown on the day it is dated and the next day, then hidden until it is updated.
+     * The kinds of bakes the shop makes, for its page: name, a line about it, the price and a photo if there is one. Drag to change the order.
      */
-    today?: {
-      date?: string | null;
-      items?:
-        | {
-            nameVi: string;
-            /**
-             * Leave empty when it is the same.
-             */
-            name?: string | null;
-            price?: string | null;
-            id?: string | null;
-          }[]
-        | null;
-    };
+    bakes?:
+      | {
+          nameVi: string;
+          /**
+           * Leave empty when it is the same.
+           */
+          name?: string | null;
+          price?: string | null;
+          noteVi?: string | null;
+          note?: string | null;
+          photo?: (string | null) | Media;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * The shop's logo, light ink on a transparent background (PNG). It replaces the name at the top of the shop page and in its header.
+     */
+    logo?: (string | null) | Media;
     /**
      * Real photos of the shop and its bakes. The first is the large one.
      */
@@ -633,7 +637,7 @@ export interface Tenant {
     threads?: string | null;
     instagram?: string | null;
     /**
-     * Shown when the shop has not posted for 5 days.
+     * One short line under the list of bakes on the shop page.
      */
     noNews?: string | null;
     noNewsVi?: string | null;
@@ -868,7 +872,7 @@ export interface Article {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * The shop's Threads posts, copied every hour. The newest show on the shop page; tick Hide to keep one off the site.
+ * The shop's Threads posts, copied until 15/12/2026. Kept for the record; the shop page no longer shows them (owner: a landing page of the bakes and their photos).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "shop-posts".
@@ -1454,19 +1458,18 @@ export interface TenantsSelect<T extends boolean = true> {
         introVi?: T;
         hours?: T;
         hoursVi?: T;
-        today?:
+        bakes?:
           | T
           | {
-              date?: T;
-              items?:
-                | T
-                | {
-                    nameVi?: T;
-                    name?: T;
-                    price?: T;
-                    id?: T;
-                  };
+              nameVi?: T;
+              name?: T;
+              price?: T;
+              noteVi?: T;
+              note?: T;
+              photo?: T;
+              id?: T;
             };
+        logo?: T;
         photos?: T;
         threads?: T;
         instagram?: T;

@@ -54,39 +54,48 @@ export const shopTab: Tab = {
           ],
         },
         {
-          name: "today",
-          type: "group",
-          label: "Today's bakes",
+          name: "bakes",
+          type: "array",
+          label: "Our bakes",
+          labels: { singular: "Bake", plural: "Bakes" },
           admin: {
             description:
-              "What came out of the oven, for the shop page and the Red Bistro home page. Shown on the day it is dated and the next day, then hidden until it is updated.",
+              "The kinds of bakes the shop makes, for its page: name, a line about it, the price and a photo if there is one. Drag to change the order.",
           },
           fields: [
-            { name: "date", type: "date", label: "Baked on", admin: { date: { pickerAppearance: "dayOnly", displayFormat: "dd/MM/yyyy" } } },
             {
-              name: "items",
-              type: "array",
-              label: "Bakes",
-              labels: { singular: "Bake", plural: "Bakes" },
+              type: "row",
               fields: [
-                {
-                  type: "row",
-                  fields: [
-                    { name: "nameVi", type: "text", label: "Name (Vietnamese)", required: true, admin: { width: "40%", placeholder: "Pâté chaud" } },
-                    { name: "name", type: "text", label: "Name (English)", admin: { width: "40%", description: "Leave empty when it is the same." } },
-                    { name: "price", type: "text", label: "Price", admin: { width: "20%", placeholder: "35.000 ₫" } },
-                  ],
-                },
+                { name: "nameVi", type: "text", label: "Name (Vietnamese)", required: true, admin: { width: "40%", placeholder: "Tart trứng" } },
+                { name: "name", type: "text", label: "Name (English)", admin: { width: "40%", description: "Leave empty when it is the same." } },
+                { name: "price", type: "text", label: "Price", admin: { width: "20%", placeholder: "20.000 ₫" } },
               ],
             },
+            {
+              type: "row",
+              fields: [
+                { name: "noteVi", type: "textarea", label: "About it (Vietnamese)", admin: { width: "50%", rows: 2 } },
+                { name: "note", type: "textarea", label: "About it (English)", admin: { width: "50%", rows: 2 } },
+              ],
+            },
+            { name: "photo", type: "upload", relationTo: "media", label: "Photo" },
           ],
+        },
+        {
+          name: "logo",
+          type: "upload",
+          relationTo: "media",
+          admin: {
+            description:
+              "The shop's logo, light ink on a transparent background (PNG). It replaces the name at the top of the shop page and in its header.",
+          },
         },
         {
           name: "photos",
           type: "upload",
           relationTo: "media",
           hasMany: true,
-          maxRows: 8,
+          maxRows: 12,
           admin: { description: "Real photos of the shop and its bakes. The first is the large one." },
         },
         {
@@ -102,14 +111,14 @@ export const shopTab: Tab = {
             {
               name: "noNews",
               type: "text",
-              label: "When there is no recent post",
+              label: "Note under the bakes",
               defaultValue: "The bakes change with the day. Come downstairs and see what came out of the oven today.",
-              admin: { width: "50%", description: "Shown when the shop has not posted for 5 days." },
+              admin: { width: "50%", description: "One short line under the list of bakes on the shop page." },
             },
             {
               name: "noNewsVi",
               type: "text",
-              label: "When there is no recent post (Vietnamese)",
+              label: "Note under the bakes (Vietnamese)",
               defaultValue: "Bánh mỗi ngày mỗi khác. Mời bạn ghé xuống lầu xem hôm nay lò có những gì.",
               admin: { width: "50%" },
             },
