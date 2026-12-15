@@ -622,10 +622,21 @@ export interface Tenant {
           price?: string | null;
           noteVi?: string | null;
           note?: string | null;
+          /**
+           * Without one, the shop's logo stands in.
+           */
           photo?: (string | null) | Media;
+          /**
+           * Shown in full on the page today; the bakes not ticked are shown faded. The SEO agent ticks these from the shop's Threads post of the day.
+           */
+          today?: boolean | null;
           id?: string | null;
         }[]
       | null;
+    /**
+     * Set by itself whenever the "On today" ticks change. The ticks count only on that day (Saigon time); on other days every bake is shown in full.
+     */
+    todayDate?: string | null;
     /**
      * The shop's own strip above the header, on its page only. The branch's announcement is not shown there.
      */
@@ -1481,8 +1492,10 @@ export interface TenantsSelect<T extends boolean = true> {
               noteVi?: T;
               note?: T;
               photo?: T;
+              today?: T;
               id?: T;
             };
+        todayDate?: T;
         topbar?:
           | T
           | {

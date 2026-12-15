@@ -4,10 +4,10 @@ import { richText } from "../../fields/richTextField";
 /**
  * A small shop that belongs to the branch and shares its address (owner 2026-12-15: The Butter
  * Club, the bakery downstairs at Red Bistro). It gets one page on the branch site, in English at
- * /<page address> and in Vietnamese at /vi/<page address>. Its bakes change with the day, so the
- * page shows the shop's latest Threads posts (collection "Shop posts", filled in by the SEO agent
- * from Threads every hour) instead of a fixed menu. Later, if it grows into a café with its own
- * menu, it can become a branch of its own.
+ * /<page address> and in Vietnamese at /vi/<page address>: a showcase of every kind of bake it makes
+ * (with the shop's own prices), where the ones on today (ticked by the SEO agent from the shop's
+ * Threads post of the day, or by hand) stand out and the rest are faded. Later, if it grows into a
+ * café with its own menu, it can become a branch of its own.
  */
 export const shopTab: Tab = {
   label: "Shop downstairs",
@@ -78,8 +78,43 @@ export const shopTab: Tab = {
                 { name: "note", type: "textarea", label: "About it (English)", admin: { width: "50%", rows: 2 } },
               ],
             },
-            { name: "photo", type: "upload", relationTo: "media", label: "Photo" },
+            {
+              type: "row",
+              fields: [
+                { name: "photo", type: "upload", relationTo: "media", label: "Photo", admin: { width: "50%", description: "Without one, the shop's logo stands in." } },
+                {
+                  name: "today",
+                  type: "checkbox",
+                  label: "On today",
+                  admin: { width: "50%", description: "Shown in full on the page today; the bakes not ticked are shown faded. The SEO agent ticks these from the shop's Threads post of the day." },
+                },
+              ],
+            },
           ],
+        },
+        {
+          name: "todayDate",
+          type: "date",
+          label: "Ticks set on",
+          admin: {
+            readOnly: true,
+            date: { pickerAppearance: "dayAndTime" },
+            description: "Set by itself whenever the \"On today\" ticks change. The ticks count only on that day (Saigon time); on other days every bake is shown in full.",
+          },
+          hooks: {
+            beforeChange: [
+              ({ value, siblingData, originalDoc }) => {
+                const ticked = (bakes: unknown) =>
+                  ((bakes as { id?: string; nameVi?: string; today?: boolean }[] | undefined) ?? [])
+                    .filter((b) => b?.today)
+                    .map((b) => b.id ?? b.nameVi)
+                    .join("|");
+                const before = ticked((originalDoc as { shop?: { bakes?: unknown } } | undefined)?.shop?.bakes);
+                const after = ticked((siblingData as { bakes?: unknown })?.bakes);
+                return after !== before ? new Date().toISOString() : value;
+              },
+            ],
+          },
         },
         {
           name: "topbar",
