@@ -94,7 +94,7 @@ export const shopTab: Tab = {
                   name: "today",
                   type: "checkbox",
                   label: "On today",
-                  admin: { width: "50%", description: "Shown in full on the page today; the bakes not ticked are shown faded. The SEO agent ticks these from the shop's Threads post of the day." },
+                  admin: { width: "50%", description: "Shown first and in full on the page; the bakes not ticked are shown faded after them. Stays ticked until changed. The SEO agent ticks these from the shop's Threads post of the day." },
                 },
               ],
             },
@@ -107,7 +107,7 @@ export const shopTab: Tab = {
           admin: {
             readOnly: true,
             date: { pickerAppearance: "dayAndTime" },
-            description: "Set by itself whenever the \"On today\" ticks change. The ticks count only on that day (Saigon time); on other days every bake is shown in full.",
+            description: "Set by itself whenever the \"On today\" ticks change. The ticks stand until changed; with none ticked, every bake is shown in full.",
           },
           hooks: {
             beforeChange: [
