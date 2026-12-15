@@ -82,12 +82,39 @@ export const shopTab: Tab = {
           ],
         },
         {
+          name: "topbar",
+          type: "group",
+          label: "Announcement bar",
+          admin: {
+            description: "The shop's own strip above the header, on its page only. The branch's announcement is not shown there.",
+          },
+          fields: [
+            { name: "enabled", type: "checkbox", label: "Show announcement", defaultValue: false },
+            {
+              type: "row",
+              fields: [
+                {
+                  name: "message",
+                  type: "text",
+                  admin: { width: "50%", description: "One short sentence.", condition: (_, siblingData) => siblingData?.enabled },
+                },
+                {
+                  name: "messageVi",
+                  type: "text",
+                  label: "Message (Vietnamese)",
+                  admin: { width: "50%", description: "Leave empty to show the English one.", condition: (_, siblingData) => siblingData?.enabled },
+                },
+              ],
+            },
+          ],
+        },
+        {
           name: "logo",
           type: "upload",
           relationTo: "media",
           admin: {
             description:
-              "The shop's logo, light ink on a transparent background (PNG). It replaces the name at the top of the shop page and in its header.",
+              "The shop's logo on a transparent background (PNG). It is shown in black, in place of the name at the top of the shop page and in its header.",
           },
         },
         {

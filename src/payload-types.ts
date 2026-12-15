@@ -627,7 +627,21 @@ export interface Tenant {
         }[]
       | null;
     /**
-     * The shop's logo, light ink on a transparent background (PNG). It replaces the name at the top of the shop page and in its header.
+     * The shop's own strip above the header, on its page only. The branch's announcement is not shown there.
+     */
+    topbar?: {
+      enabled?: boolean | null;
+      /**
+       * One short sentence.
+       */
+      message?: string | null;
+      /**
+       * Leave empty to show the English one.
+       */
+      messageVi?: string | null;
+    };
+    /**
+     * The shop's logo on a transparent background (PNG). It is shown in black, in place of the name at the top of the shop page and in its header.
      */
     logo?: (string | null) | Media;
     /**
@@ -1468,6 +1482,13 @@ export interface TenantsSelect<T extends boolean = true> {
               note?: T;
               photo?: T;
               id?: T;
+            };
+        topbar?:
+          | T
+          | {
+              enabled?: T;
+              message?: T;
+              messageVi?: T;
             };
         logo?: T;
         photos?: T;
