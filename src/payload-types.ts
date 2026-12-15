@@ -610,7 +610,7 @@ export interface Tenant {
     hours?: string | null;
     hoursVi?: string | null;
     /**
-     * The kinds of bakes the shop makes, for its page: name, a line about it, the price and a photo if there is one. Drag to change the order.
+     * The kinds of bakes the shop makes, for its page: name, a line about it, the price and its photos. Drag to change the order.
      */
     bakes?:
       | {
@@ -623,9 +623,9 @@ export interface Tenant {
           noteVi?: string | null;
           note?: string | null;
           /**
-           * Without one, the shop's logo stands in.
+           * One or more; with several, they slide on the page. Without any, the shop's logo stands in. Drag to change the order.
            */
-          photo?: (string | null) | Media;
+          photos?: (string | Media)[] | null;
           /**
            * Shown in full on the page today; the bakes not ticked are shown faded. The SEO agent ticks these from the shop's Threads post of the day.
            */
@@ -1491,7 +1491,7 @@ export interface TenantsSelect<T extends boolean = true> {
               price?: T;
               noteVi?: T;
               note?: T;
-              photo?: T;
+              photos?: T;
               today?: T;
               id?: T;
             };

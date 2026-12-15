@@ -60,7 +60,7 @@ export const shopTab: Tab = {
           labels: { singular: "Bake", plural: "Bakes" },
           admin: {
             description:
-              "The kinds of bakes the shop makes, for its page: name, a line about it, the price and a photo if there is one. Drag to change the order.",
+              "The kinds of bakes the shop makes, for its page: name, a line about it, the price and its photos. Drag to change the order.",
           },
           fields: [
             {
@@ -81,7 +81,15 @@ export const shopTab: Tab = {
             {
               type: "row",
               fields: [
-                { name: "photo", type: "upload", relationTo: "media", label: "Photo", admin: { width: "50%", description: "Without one, the shop's logo stands in." } },
+                {
+                  name: "photos",
+                  type: "upload",
+                  relationTo: "media",
+                  hasMany: true,
+                  maxRows: 8,
+                  label: "Photos",
+                  admin: { width: "50%", description: "One or more; with several, they slide on the page. Without any, the shop's logo stands in. Drag to change the order." },
+                },
                 {
                   name: "today",
                   type: "checkbox",
