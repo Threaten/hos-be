@@ -101,6 +101,16 @@ export const shopTab: Tab = {
           ],
         },
         {
+          name: "pricesFromThreads",
+          type: "checkbox",
+          label: "Prices from Threads",
+          defaultValue: true,
+          admin: {
+            description:
+              "When ticked, a price that the shop's Threads post of the day gives for a bake replaces the price above (only for bakes already in the list). Untick to keep the prices typed here.",
+          },
+        },
+        {
           name: "todayDate",
           type: "date",
           label: "Ticks set on",

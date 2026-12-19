@@ -634,6 +634,10 @@ export interface Tenant {
         }[]
       | null;
     /**
+     * When ticked, a price that the shop's Threads post of the day gives for a bake replaces the price above (only for bakes already in the list). Untick to keep the prices typed here.
+     */
+    pricesFromThreads?: boolean | null;
+    /**
      * Set by itself whenever the "On today" ticks change. The ticks count only on that day (Saigon time); on other days every bake is shown in full.
      */
     todayDate?: string | null;
@@ -1495,6 +1499,7 @@ export interface TenantsSelect<T extends boolean = true> {
               today?: T;
               id?: T;
             };
+        pricesFromThreads?: T;
         todayDate?: T;
         topbar?:
           | T
