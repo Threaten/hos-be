@@ -9,7 +9,8 @@ const BUILT_IN: Record<SystemKey, { name: string; description: string; permissio
   'branch-admin': {
     name: 'Branch admin',
     description: 'Everything for the branch: people, roles, website, reservations, vouchers.',
-    permissions: ALL_PERMISSIONS,
+    // Everything for the branch; Récolte de Saison is a brand of its own, granted per person
+    permissions: Object.fromEntries(Object.entries(ALL_PERMISSIONS).filter(([r]) => r !== 'recolte')) as PermissionSet,
   },
   staff: {
     name: 'Staff',

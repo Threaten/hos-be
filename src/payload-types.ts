@@ -82,6 +82,9 @@ export interface Config {
     'voucher-reasons': VoucherReason;
     roles: Role;
     'audit-logs': AuditLog;
+    'recolte-orders': RecolteOrder;
+    'recolte-products': RecolteProduct;
+    'recolte-categories': RecolteCategory;
     'payload-kv': PayloadKv;
     'payload-folders': FolderInterface;
     'payload-locked-documents': PayloadLockedDocument;
@@ -113,6 +116,9 @@ export interface Config {
     'voucher-reasons': VoucherReasonsSelect<false> | VoucherReasonsSelect<true>;
     roles: RolesSelect<false> | RolesSelect<true>;
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
+    'recolte-orders': RecolteOrdersSelect<false> | RecolteOrdersSelect<true>;
+    'recolte-products': RecolteProductsSelect<false> | RecolteProductsSelect<true>;
+    'recolte-categories': RecolteCategoriesSelect<false> | RecolteCategoriesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-folders': PayloadFoldersSelect<false> | PayloadFoldersSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -127,11 +133,13 @@ export interface Config {
     settings: Setting;
     'home-information': HomeInformation;
     'privacy-policy': PrivacyPolicy;
+    'recolte-site': RecolteSite;
   };
   globalsSelect: {
     settings: SettingsSelect<false> | SettingsSelect<true>;
     'home-information': HomeInformationSelect<false> | HomeInformationSelect<true>;
     'privacy-policy': PrivacyPolicySelect<false> | PrivacyPolicySelect<true>;
+    'recolte-site': RecolteSiteSelect<false> | RecolteSiteSelect<true>;
   };
   locale: null;
   widgets: {
@@ -196,6 +204,7 @@ export interface User {
           users?: ('read' | 'create' | 'update' | 'delete')[] | null;
           roles?: ('read' | 'create' | 'update' | 'delete')[] | null;
           auditLogs?: 'read'[] | null;
+          recolte?: ('read' | 'update' | 'delete')[] | null;
         };
         id?: string | null;
       }[]
@@ -627,7 +636,7 @@ export interface Tenant {
            */
           photos?: (string | Media)[] | null;
           /**
-           * Shown in full on the page today; the bakes not ticked are shown faded. The SEO agent ticks these from the shop's Threads post of the day.
+           * Shown first and in full on the page; the bakes not ticked are shown faded after them. Stays ticked until changed. The SEO agent ticks these from the shop's Threads post of the day.
            */
           today?: boolean | null;
           id?: string | null;
@@ -638,7 +647,7 @@ export interface Tenant {
      */
     pricesFromThreads?: boolean | null;
     /**
-     * Set by itself whenever the "On today" ticks change. The ticks count only on that day (Saigon time); on other days every bake is shown in full.
+     * Set by itself whenever the "On today" ticks change. The ticks stand until changed; with none ticked, every bake is shown in full.
      */
     todayDate?: string | null;
     /**
@@ -834,6 +843,7 @@ export interface Role {
     users?: ('read' | 'create' | 'update' | 'delete')[] | null;
     roles?: ('read' | 'create' | 'update' | 'delete')[] | null;
     auditLogs?: 'read'[] | null;
+    recolte?: ('read' | 'update' | 'delete')[] | null;
   };
   system?: ('branch-admin' | 'staff' | 'viewer') | null;
   updatedAt: string;
@@ -1162,6 +1172,204 @@ export interface AuditLog {
   createdAt: string;
 }
 /**
+ * Orders from the Récolte de Saison site. Each new one also goes to Telegram.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recolte-orders".
+ */
+export interface RecolteOrder {
+  id: string;
+  code?: string | null;
+  status?: ('new' | 'confirmed' | 'shipping' | 'done' | 'cancelled') | null;
+  paid?: boolean | null;
+  paymentStatus?: ('unpaid' | 'pending' | 'paid' | 'failed' | 'refunded') | null;
+  lang?: ('vi' | 'en') | null;
+  payToken?: string | null;
+  /**
+   * Only the team sees this.
+   */
+  staffNote?: string | null;
+  customerName: string;
+  phone: string;
+  email?: string | null;
+  deliveryMethod?: ('delivery' | 'pickup') | null;
+  deliveryDate?: string | null;
+  paymentMethod?: ('cod' | 'bank' | 'momo' | 'zalopay' | 'vnpay' | 'card') | null;
+  address?: string | null;
+  city?: string | null;
+  items: {
+    product: string | RecolteProduct;
+    quantity: number;
+    unitPrice?: number | null;
+    lineTotal?: number | null;
+    /**
+     * The product's name when ordered.
+     */
+    name?: string | null;
+    nameEn?: string | null;
+    size?: string | null;
+    id?: string | null;
+  }[];
+  subtotal?: number | null;
+  shipping?: number | null;
+  total?: number | null;
+  gift?: boolean | null;
+  giftMessage?: string | null;
+  note?: string | null;
+  /**
+   * Each online payment tried for this order. Simulated: from the practice page, no money moved.
+   */
+  payments?:
+    | {
+        at?: string | null;
+        method?: ('cod' | 'bank' | 'momo' | 'zalopay' | 'vnpay' | 'card') | null;
+        result?: ('paid' | 'failed' | 'cancelled') | null;
+        amount?: number | null;
+        reference?: string | null;
+        simulated?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Jams, sauces, syrups and gift boxes. Drafts (Published not ticked) stay off the site.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recolte-products".
+ */
+export interface RecolteProduct {
+  id: string;
+  name: string;
+  nameEn?: string | null;
+  nameFr?: string | null;
+  /**
+   * Under the name on cards, e.g. “Dâu chín cây, ít đường, nấu chậm trong nồi đồng”.
+   */
+  tagline?: string | null;
+  taglineEn?: string | null;
+  price: number;
+  /**
+   * Shown struck through when higher than Price.
+   */
+  comparePrice?: number | null;
+  size?: string | null;
+  sizeEn?: string | null;
+  /**
+   * The first is the cover. Without photos, the site draws a jar in the product's colour.
+   */
+  photos?: (string | Media)[] | null;
+  /**
+   * A few short paragraphs: the fruit, where it comes from, how it is cooked, how it tastes.
+   */
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * The same for the English site. Empty: it shows the Vietnamese.
+   */
+  descriptionEn?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * A hex code, e.g. #9b2335. Used for the drawn jar and the label.
+   */
+  color?: string | null;
+  origin?: string | null;
+  originEn?: string | null;
+  sugar?: string | null;
+  sugarEn?: string | null;
+  ingredients?: string | null;
+  ingredientsEn?: string | null;
+  pairing?: string | null;
+  pairingEn?: string | null;
+  storage?: string | null;
+  storageEn?: string | null;
+  shelfLife?: string | null;
+  shelfLifeEn?: string | null;
+  /**
+   * The months the fruit is picked: the site's harvest calendar and the “Đang vào mùa” mark.
+   */
+  season?: ('1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12')[] | null;
+  badges?: ('new' | 'limited' | 'best' | 'gift' | 'no-sugar')[] | null;
+  published?: boolean | null;
+  category?: (string | null) | RecolteCategory;
+  /**
+   * Sold out: shown, but cannot be ordered.
+   */
+  stock?: ('in' | 'low' | 'out' | 'preorder') | null;
+  featured?: boolean | null;
+  /**
+   * Printed on the drawn label.
+   */
+  batch?: string | null;
+  /**
+   * Smaller comes first.
+   */
+  order?: number | null;
+  /**
+   * Lowercase letters, numbers and dashes. Left empty, it is made from the name.
+   */
+  slug?: string | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    titleEn?: string | null;
+    descriptionEn?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * The shop's shelves (Mứt, Xốt, Siro, Hộp quà…). The site lists them by Order.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recolte-categories".
+ */
+export interface RecolteCategory {
+  id: string;
+  name: string;
+  nameEn?: string | null;
+  nameFr?: string | null;
+  intro?: string | null;
+  introEn?: string | null;
+  /**
+   * Smaller comes first.
+   */
+  order?: number | null;
+  /**
+   * Lowercase letters, numbers and dashes. Left empty, it is made from the name.
+   */
+  slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -1246,6 +1454,18 @@ export interface PayloadLockedDocument {
         value: string | AuditLog;
       } | null)
     | ({
+        relationTo: 'recolte-orders';
+        value: string | RecolteOrder;
+      } | null)
+    | ({
+        relationTo: 'recolte-products';
+        value: string | RecolteProduct;
+      } | null)
+    | ({
+        relationTo: 'recolte-categories';
+        value: string | RecolteCategory;
+      } | null)
+    | ({
         relationTo: 'payload-folders';
         value: string | FolderInterface;
       } | null);
@@ -1319,6 +1539,7 @@ export interface UsersSelect<T extends boolean = true> {
               users?: T;
               roles?: T;
               auditLogs?: T;
+              recolte?: T;
             };
         id?: T;
       };
@@ -1777,6 +1998,7 @@ export interface RolesSelect<T extends boolean = true> {
         users?: T;
         roles?: T;
         auditLogs?: T;
+        recolte?: T;
       };
   system?: T;
   updatedAt?: T;
@@ -1797,6 +2019,123 @@ export interface AuditLogsSelect<T extends boolean = true> {
   user?: T;
   branches?: T;
   changes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recolte-orders_select".
+ */
+export interface RecolteOrdersSelect<T extends boolean = true> {
+  code?: T;
+  status?: T;
+  paid?: T;
+  paymentStatus?: T;
+  lang?: T;
+  payToken?: T;
+  staffNote?: T;
+  customerName?: T;
+  phone?: T;
+  email?: T;
+  deliveryMethod?: T;
+  deliveryDate?: T;
+  paymentMethod?: T;
+  address?: T;
+  city?: T;
+  items?:
+    | T
+    | {
+        product?: T;
+        quantity?: T;
+        unitPrice?: T;
+        lineTotal?: T;
+        name?: T;
+        nameEn?: T;
+        size?: T;
+        id?: T;
+      };
+  subtotal?: T;
+  shipping?: T;
+  total?: T;
+  gift?: T;
+  giftMessage?: T;
+  note?: T;
+  payments?:
+    | T
+    | {
+        at?: T;
+        method?: T;
+        result?: T;
+        amount?: T;
+        reference?: T;
+        simulated?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recolte-products_select".
+ */
+export interface RecolteProductsSelect<T extends boolean = true> {
+  name?: T;
+  nameEn?: T;
+  nameFr?: T;
+  tagline?: T;
+  taglineEn?: T;
+  price?: T;
+  comparePrice?: T;
+  size?: T;
+  sizeEn?: T;
+  photos?: T;
+  description?: T;
+  descriptionEn?: T;
+  color?: T;
+  origin?: T;
+  originEn?: T;
+  sugar?: T;
+  sugarEn?: T;
+  ingredients?: T;
+  ingredientsEn?: T;
+  pairing?: T;
+  pairingEn?: T;
+  storage?: T;
+  storageEn?: T;
+  shelfLife?: T;
+  shelfLifeEn?: T;
+  season?: T;
+  badges?: T;
+  published?: T;
+  category?: T;
+  stock?: T;
+  featured?: T;
+  batch?: T;
+  order?: T;
+  slug?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        titleEn?: T;
+        descriptionEn?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recolte-categories_select".
+ */
+export interface RecolteCategoriesSelect<T extends boolean = true> {
+  name?: T;
+  nameEn?: T;
+  nameFr?: T;
+  intro?: T;
+  introEn?: T;
+  order?: T;
+  slug?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2072,6 +2411,175 @@ export interface PrivacyPolicy {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recolte-site".
+ */
+export interface RecolteSite {
+  id: string;
+  announcement?: {
+    enabled?: boolean | null;
+    message?: string | null;
+    messageEn?: string | null;
+  };
+  hero?: {
+    eyebrow?: string | null;
+    eyebrowEn?: string | null;
+    title?: string | null;
+    titleEn?: string | null;
+    text?: string | null;
+    textEn?: string | null;
+    /**
+     * A wide, bright photo: jars on a table, fruit, the copper pot.
+     */
+    image?: (string | null) | Media;
+  };
+  /**
+   * Short lines under the headline, e.g. Trái cây Việt theo mùa · Ít đường · Không chất bảo quản.
+   */
+  promises?:
+    | {
+        title: string;
+        titleEn?: string | null;
+        text?: string | null;
+        textEn?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The steps from the farm to the jar (Hái · Nấu · Đóng hũ).
+   */
+  process?:
+    | {
+        title: string;
+        titleEn?: string | null;
+        text?: string | null;
+        textEn?: string | null;
+        image?: (string | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Little recipes and pairings: with cheese, yoghurt, a cocktail, a roast…
+   */
+  pairings?:
+    | {
+        title: string;
+        titleEn?: string | null;
+        text?: string | null;
+        textEn?: string | null;
+        image?: (string | null) | Media;
+        /**
+         * The jar it uses, linked from the idea.
+         */
+        product?: (string | null) | RecolteProduct;
+        id?: string | null;
+      }[]
+    | null;
+  gifts?: {
+    title?: string | null;
+    titleEn?: string | null;
+    text?: string | null;
+    textEn?: string | null;
+    image?: (string | null) | Media;
+  };
+  storyTitle?: string | null;
+  storyTitleEn?: string | null;
+  /**
+   * Who makes it, why, how it began with House of Senses.
+   */
+  story?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Empty: the English site shows the Vietnamese.
+   */
+  storyEn?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  storyImage?: (string | null) | Media;
+  signature?: string | null;
+  signatureEn?: string | null;
+  faq?:
+    | {
+        question: string;
+        questionEn?: string | null;
+        answer: string;
+        answerEn?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  shippingFee?: number | null;
+  /**
+   * 0: never free.
+   */
+  freeShippingFrom?: number | null;
+  shippingNote?: string | null;
+  shippingNoteEn?: string | null;
+  /**
+   * Leave empty to turn off “Pick up”.
+   */
+  pickupAddress?: string | null;
+  cod?: boolean | null;
+  /**
+   * Filled in, buyers can pay by transfer and the order page shows a VietQR code with the amount and order number.
+   */
+  bank?: {
+    bankId?: string | null;
+    accountNumber?: string | null;
+    accountName?: string | null;
+  };
+  /**
+   * MoMo, ZaloPay, VNPay and cards are not connected to a real gateway yet. While Simulated payments is ticked, buyers who choose one go through a practice payment page and the order is marked paid (simulated). Untick it before taking real orders: the wallets and cards then leave the checkout until a gateway is connected (collections/Recolte/payments.ts).
+   */
+  online?: {
+    sandbox?: boolean | null;
+    momo?: boolean | null;
+    zalopay?: boolean | null;
+    vnpay?: boolean | null;
+    card?: boolean | null;
+  };
+  phone?: string | null;
+  zalo?: string | null;
+  email?: string | null;
+  instagram?: string | null;
+  facebook?: string | null;
+  /**
+   * Without one, the site sets the name in its own type.
+   */
+  logo?: (string | null) | Media;
+  metaTitle?: string | null;
+  metaTitleEn?: string | null;
+  metaDescription?: string | null;
+  metaDescriptionEn?: string | null;
+  shareImage?: (string | null) | Media;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "settings_select".
  */
 export interface SettingsSelect<T extends boolean = true> {
@@ -2196,6 +2704,121 @@ export interface PrivacyPolicySelect<T extends boolean = true> {
         phone?: T;
         email?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recolte-site_select".
+ */
+export interface RecolteSiteSelect<T extends boolean = true> {
+  announcement?:
+    | T
+    | {
+        enabled?: T;
+        message?: T;
+        messageEn?: T;
+      };
+  hero?:
+    | T
+    | {
+        eyebrow?: T;
+        eyebrowEn?: T;
+        title?: T;
+        titleEn?: T;
+        text?: T;
+        textEn?: T;
+        image?: T;
+      };
+  promises?:
+    | T
+    | {
+        title?: T;
+        titleEn?: T;
+        text?: T;
+        textEn?: T;
+        id?: T;
+      };
+  process?:
+    | T
+    | {
+        title?: T;
+        titleEn?: T;
+        text?: T;
+        textEn?: T;
+        image?: T;
+        id?: T;
+      };
+  pairings?:
+    | T
+    | {
+        title?: T;
+        titleEn?: T;
+        text?: T;
+        textEn?: T;
+        image?: T;
+        product?: T;
+        id?: T;
+      };
+  gifts?:
+    | T
+    | {
+        title?: T;
+        titleEn?: T;
+        text?: T;
+        textEn?: T;
+        image?: T;
+      };
+  storyTitle?: T;
+  storyTitleEn?: T;
+  story?: T;
+  storyEn?: T;
+  storyImage?: T;
+  signature?: T;
+  signatureEn?: T;
+  faq?:
+    | T
+    | {
+        question?: T;
+        questionEn?: T;
+        answer?: T;
+        answerEn?: T;
+        id?: T;
+      };
+  shippingFee?: T;
+  freeShippingFrom?: T;
+  shippingNote?: T;
+  shippingNoteEn?: T;
+  pickupAddress?: T;
+  cod?: T;
+  bank?:
+    | T
+    | {
+        bankId?: T;
+        accountNumber?: T;
+        accountName?: T;
+      };
+  online?:
+    | T
+    | {
+        sandbox?: T;
+        momo?: T;
+        zalopay?: T;
+        vnpay?: T;
+        card?: T;
+      };
+  phone?: T;
+  zalo?: T;
+  email?: T;
+  instagram?: T;
+  facebook?: T;
+  logo?: T;
+  metaTitle?: T;
+  metaTitleEn?: T;
+  metaDescription?: T;
+  metaDescriptionEn?: T;
+  shareImage?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -37,6 +37,7 @@ import { Roles } from "./collections/Roles";
 import { seedRoles } from "./collections/Roles/seed";
 import { AuditLogs } from "./collections/AuditLogs";
 import { auditLogPlugin } from "./collections/AuditLogs/plugin";
+import { RecolteCategories, RecolteOrders, RecolteProducts, RecolteSite } from "./collections/Recolte";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -112,8 +113,12 @@ export default buildConfig({
     VoucherReasons,
     Roles,
     AuditLogs,
+    // Récolte de Saison (recolte.houseofsenses.vn): the jam & sauce brand's shop
+    RecolteOrders,
+    RecolteProducts,
+    RecolteCategories,
   ],
-  globals: [Settings, HomeInformation, PrivacyPolicy],
+  globals: [Settings, HomeInformation, PrivacyPolicy, RecolteSite],
   db: mongooseAdapter({
     url: process.env.DATABASE_URL as string,
   }),
