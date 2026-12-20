@@ -32,7 +32,7 @@ const newCode = () => {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let s = "";
   for (let i = 0; i < 6; i++) s += alphabet[Math.floor(Math.random() * alphabet.length)];
-  return `RS-${s}`;
+  return `BS-${s}`; // Bonne Saison; orders placed before the rename keep RS-
 };
 
 const idOf = (v: unknown): string | null =>
@@ -147,7 +147,7 @@ const sameToken = (a: string, b: string | null | undefined) => {
 };
 
 async function findOrder(req: PayloadRequest, code: string): Promise<RecolteOrder | null> {
-  if (!/^RS-[A-Z0-9]{6}$/.test(code)) return null;
+  if (!/^(BS|RS)-[A-Z0-9]{6}$/.test(code)) return null;
   const { docs } = await req.payload.find({ collection: "recolte-orders", where: { code: { equals: code } }, limit: 1, depth: 0, overrideAccess: true, req });
   return (docs[0] as RecolteOrder) ?? null;
 }
@@ -229,7 +229,7 @@ export async function recordPayment(
   return updated;
 }
 
-/** GET /api/recolte-orders/lookup?code=RS-…&token=… (or &phone=…) */
+/** GET /api/recolte-orders/lookup?code=BS-…&token=… (or &phone=…) */
 const lookupEndpoint: Endpoint = {
   path: "/lookup",
   method: "get",

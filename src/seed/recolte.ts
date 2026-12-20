@@ -305,7 +305,7 @@ const site = {
     { question: "Giao hàng thế nào?", questionEn: "How is it delivered?", answer: "Nội thành TP.HCM giao trong 1–2 ngày, các tỉnh 3–5 ngày. Hũ thủy tinh được bọc chống sốc từng hũ.", answerEn: "Within Ho Chi Minh City in 1–2 days, other provinces in 3–5 days. Every glass jar is wrapped against knocks." },
     { question: "Tôi muốn đặt quà cho công ty?", questionEn: "Can I order gifts for my company?", answer: "Nhắn Zalo hoặc gọi cho chúng tôi số lượng, ngân sách và ngày giao. Chúng tôi nhận khắc tên hộp và in thiệp riêng từ 20 hộp.", answerEn: "Message us on Zalo or call with the number of boxes, your budget and the date. From 20 boxes we engrave names and print your own cards." },
     { question: "Sản phẩm hết hàng thì sao?", questionEn: "What if a jar is sold out?", answer: "Vì nấu theo mùa, một số hũ chỉ có vài tháng mỗi năm. Bạn có thể đặt trước cho mẻ sau ở những sản phẩm có nhãn “Đặt trước”.", answerEn: "We cook by the season, so some jars exist only a few months a year. Products marked “Pre-order” can be reserved from the next batch." },
-    { question: "Tôi theo dõi đơn hàng ở đâu?", questionEn: "Where can I follow my order?", answer: "Vào trang Tra cứu đơn, nhập mã đơn (RS-…) và số điện thoại đã dùng khi đặt.", answerEn: "Open Track an order and enter your order number (RS-…) and the phone number you ordered with." },
+    { question: "Tôi theo dõi đơn hàng ở đâu?", questionEn: "Where can I follow my order?", answer: "Vào trang Tra cứu đơn, nhập mã đơn (BS-…) và số điện thoại đã dùng khi đặt.", answerEn: "Open Track an order and enter your order number (BS-…) and the phone number you ordered with." },
   ],
   shippingFee: 30000,
   freeShippingFrom: 500000,
