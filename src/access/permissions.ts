@@ -31,9 +31,9 @@ export const RESOURCES = {
   users: { label: 'People (staff accounts)', actions: ['read', 'create', 'update', 'delete'] },
   roles: { label: 'Roles', actions: ['read', 'create', 'update', 'delete'] },
   auditLogs: { label: 'Audit log', actions: ['read'] },
-  // The Récolte de Saison brand (jams, sauces…): its products, site text and online orders.
+  // The Bonne Saison brand (jams, sauces…): its products, site text and online orders.
   // Not part of any branch: granted per person, never by the Branch admin role.
-  recolte: { label: 'Récolte de Saison (shop & orders)', actions: ['read', 'update', 'delete'] },
+  recolte: { label: 'Bonne Saison (shop & orders)', actions: ['read', 'update', 'delete'] },
 } as const
 
 export type Resource = keyof typeof RESOURCES

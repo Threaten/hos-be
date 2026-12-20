@@ -3,7 +3,7 @@ import config from "../payload.config";
 import { richTextPlain, textToLexical } from "../fields/richTextField";
 
 /**
- * Starting content for Récolte de Saison: shelves, a first range of jars and the site's words.
+ * Starting content for Bonne Saison: shelves, a first range of jars and the site's words.
  * Safe to run again: it adds only what is missing (by page address) and fills only empty site
  * fields. Products are added as drafts unless RECOLTE_PUBLISH=1, so nothing sample-priced goes
  * live by accident. Run: pnpm seed:recolte
@@ -110,8 +110,8 @@ const products: P[] = [
     ingredientsEn: "Đà Lạt strawberry, mango & passion fruit, kumquat & honey, pineapple & cinnamon (110g each).",
     pairing: "Quà Tết, quà cảm ơn, một bữa sáng cuối tuần.", pairingEn: "A Tết present, a thank-you, a weekend breakfast.",
     season: [], badges: ["gift"], featured: true, batch: "Tết 2027",
-    description: "Bốn hũ nhỏ cho bốn mùa trái cây Việt, xếp trong hộp gỗ thông có khắc tên Récolte de Saison, kèm thiệp viết tay.\nNhận khắc tên và in thiệp riêng cho đơn quà công ty.",
-    descriptionEn: "Four small jars for four seasons of Vietnamese fruit, packed in a pine box engraved with Récolte de Saison, with a handwritten card.\nWe engrave names and print cards for company orders.",
+    description: "Bốn hũ nhỏ cho bốn mùa trái cây Việt, xếp trong hộp gỗ thông có khắc tên Bonne Saison, kèm thiệp viết tay.\nNhận khắc tên và in thiệp riêng cho đơn quà công ty.",
+    descriptionEn: "Four small jars for four seasons of Vietnamese fruit, packed in a pine box engraved with Bonne Saison, with a handwritten card.\nWe engrave names and print cards for company orders.",
   },
 
   /* ── The second range: more jams and sauces ──────────────────────── */
@@ -285,20 +285,20 @@ const site = {
   storyTitleEn: "One kitchen, four seasons of produce",
   story: textToLexical(
     [
-      "Récolte de Saison, tiếng Pháp nghĩa là “mùa thu hoạch”, bắt đầu từ căn bếp của House of Senses, nơi đầu bếp vẫn tự nấu mứt, xốt và siro cho món tráng miệng, món chấm và quầy bar của nhà hàng.",
+      "Bonne Saison, tiếng Pháp nghĩa là “chúc một mùa tốt lành”, bắt đầu từ căn bếp của House of Senses, nơi đầu bếp vẫn tự nấu mứt, xốt và siro cho món tráng miệng, món chấm và quầy bar của nhà hàng.",
       "Khách hỏi mua mang về, rồi hỏi tiếp khi nào có mẻ mới. Vậy là chúng tôi nấu nhiều hơn, theo đúng nhịp của trái cây Việt: dâu Đà Lạt cuối năm, xoài cát đầu hè, chanh dây mùa mưa, tắc khi Tết về; ớt, tiêu xanh và mắc khén cho những chai xốt.",
       "Mỗi hũ, mỗi chai là một mùa. Hết mùa là hết, và chúng tôi chờ năm sau.",
     ].join("\n"),
   ),
   storyEn: textToLexical(
     [
-      "Récolte de Saison, French for “the season's harvest”, began in the House of Senses kitchen, where the chefs have always made their own jams, sauces and syrups for the restaurants' desserts, dipping bowls and bar.",
+      "Bonne Saison, French for “have a good season”, began in the House of Senses kitchen, where the chefs have always made their own jams, sauces and syrups for the restaurants' desserts, dipping bowls and bar.",
       "Guests asked to take a jar home, then asked when the next batch would be ready. So we cooked more, following the rhythm of Vietnamese fruit: Đà Lạt strawberries at the end of the year, mangoes in early summer, passion fruit in the rains, kumquats as Tết arrives; chillies, green pepper and mắc khén for the sauces.",
       "Each jar and bottle is a season. When the season ends, so do they, and we wait for next year.",
     ].join("\n"),
   ),
-  signature: "— Bếp Récolte, House of Senses",
-  signatureEn: "— The Récolte kitchen, House of Senses",
+  signature: "— Bếp Bonne Saison, House of Senses",
+  signatureEn: "— The Bonne Saison kitchen, House of Senses",
   faq: [
     { question: "Mứt, xốt, siro giữ được bao lâu?", questionEn: "How long do the jams, sauces and syrups keep?", answer: "Chưa mở nắp: giữ nơi khô mát, hạn dùng in trên nhãn từng hũ, từng chai. Sau khi mở: bảo quản ngăn mát tủ lạnh và dùng trong 3–4 tuần, luôn dùng thìa sạch, khô.", answerEn: "Unopened: somewhere cool and dry, with the use-by date printed on every jar and bottle. Once open: keep it in the fridge and eat within 3–4 weeks, always with a clean, dry spoon." },
     { question: "Vì sao mứt không ngọt như mứt ngoài siêu thị?", questionEn: "Why is it less sweet than supermarket jam?", answer: "Chúng tôi dùng ít đường hơn (40–45% thay vì 60–65%) để vị trái cây đi trước. Vì vậy mứt mềm hơn và cần giữ lạnh sau khi mở.", answerEn: "We use less sugar (40–45% instead of 60–65%) so the fruit comes first. That makes the jam softer, and it needs the fridge once opened." },
@@ -311,12 +311,12 @@ const site = {
   freeShippingFrom: 500000,
   shippingNote: "Giao trong 1–2 ngày ở TP.HCM, 3–5 ngày các tỉnh khác. Hũ được bọc chống sốc.",
   shippingNoteEn: "1–2 days in Ho Chi Minh City, 3–5 days elsewhere. Every jar is wrapped against knocks.",
-  // for now Récolte shares Red Bistro's kitchen and address
+  // for now Bonne Saison shares Red Bistro's kitchen and address
   pickupAddress: "Red Bistro, 146/6E Võ Thị Sáu, phường Xuân Hòa, TP.HCM",
   cod: true,
   online: { sandbox: true, momo: true, zalopay: true, vnpay: true, card: true },
-  metaTitle: "Récolte de Saison · Mứt, xốt và siro theo mùa từ House of Senses",
-  metaTitleEn: "Récolte de Saison · Seasonal jams, sauces and syrups by House of Senses",
+  metaTitle: "Bonne Saison · Mứt, xốt và siro theo mùa từ House of Senses",
+  metaTitleEn: "Bonne Saison · Seasonal jams, sauces and syrups by House of Senses",
   metaDescription: "Mứt trái cây, xốt và siro nấu từng mẻ nhỏ từ trái cây Việt đúng mùa, ít đường, không chất bảo quản. Đặt online, giao toàn quốc.",
   metaDescriptionEn: "Small-batch jams, sauces and syrups from Vietnamese fruit in season. Little sugar, no preservatives. Order online, delivered across Vietnam.",
 };
@@ -415,6 +415,6 @@ for (const [k, v] of Object.entries(site)) {
 if (Object.keys(fill).length) await payload.updateGlobal({ slug: "recolte-site", data: fill as never, overrideAccess: true });
 
 payload.logger.info(
-  `Récolte: ${categories.length} categories ready, ${added} products added${publish ? " (published)" : " (as drafts)"}, ${completed} products completed, ${Object.keys(fill).length} site fields filled.`,
+  `Bonne Saison: ${categories.length} categories ready, ${added} products added${publish ? " (published)" : " (as drafts)"}, ${completed} products completed, ${Object.keys(fill).length} site fields filled.`,
 );
 process.exit(0);

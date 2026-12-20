@@ -1172,7 +1172,7 @@ export interface AuditLog {
   createdAt: string;
 }
 /**
- * Orders from the Récolte de Saison site. Each new one also goes to Telegram.
+ * Orders from the Bonne Saison site. Each new one also goes to Telegram.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "recolte-orders".

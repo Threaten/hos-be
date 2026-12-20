@@ -5,7 +5,7 @@ import { withEn } from "./en";
 import { ONLINE_METHODS } from "./payments";
 
 /**
- * Everything on recolte.houseofsenses.vn that is not a product: the home page's words and
+ * Everything on bonnesaison.houseofsenses.vn that is not a product: the home page's words and
  * photos, the story, how the jams are made, ideas for using them, gifts, questions, delivery
  * and payment, contacts. Empty fields fall back to the site's own wording.
  */
@@ -95,7 +95,7 @@ export const RecolteSite: GlobalConfig = {
             richText("story", { label: "The story (Vietnamese)", description: "Who makes it, why, how it began with House of Senses." }),
             richText("storyEn", { label: "The story (English)", description: "Empty: the English site shows the Vietnamese." }),
             { name: "storyImage", type: "upload", relationTo: "media" },
-            withEn({ name: "signature", type: "text", label: "Signed", admin: { placeholder: "— Bếp Récolte, House of Senses" } }),
+            withEn({ name: "signature", type: "text", label: "Signed", admin: { placeholder: "— Bếp Bonne Saison, House of Senses" } }),
           ],
         },
         {

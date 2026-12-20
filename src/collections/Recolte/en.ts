@@ -1,10 +1,10 @@
 import type { Field } from "payload";
 
 /**
- * Récolte de Saison is in Vietnamese and English (recolte.houseofsenses.vn/en). Each text an editor
+ * Bonne Saison is in Vietnamese and English (bonnesaison.houseofsenses.vn/en). Each text an editor
  * writes gets an English twin beside it, named <name>En: the English site shows the twin, or the
  * Vietnamese text while the twin is empty. (The CMS has no locales of its own, so this keeps the
- * change inside the Récolte collections.)
+ * change inside the Bonne Saison collections.)
  */
 type Named = Extract<Field, { name: string }>;
 

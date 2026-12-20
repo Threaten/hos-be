@@ -1,5 +1,5 @@
 /**
- * How a Récolte de Saison order is paid.
+ * How a Bonne Saison order is paid.
  *
  * - cod: cash (or a transfer) to the courier. Nothing to do online.
  * - bank: a transfer to the shop's account; the order page shows a VietQR code. Staff tick Paid

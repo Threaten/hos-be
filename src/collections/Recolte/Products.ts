@@ -20,7 +20,7 @@ export const MONTHS = [
 ];
 
 /**
- * A jar (or bottle, or gift box) of Récolte de Saison. The site shows it on the shop page, its own
+ * A jar (or bottle, or gift box) of Bonne Saison. The site shows it on the shop page, its own
  * page (/san-pham/<address>) and, when "On the home page" is ticked, on the home page. Prices are
  * the CMS's: the order form sends only which product and how many, and the CMS works out the total.
  */

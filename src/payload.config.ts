@@ -113,7 +113,7 @@ export default buildConfig({
     VoucherReasons,
     Roles,
     AuditLogs,
-    // Récolte de Saison (recolte.houseofsenses.vn): the jam & sauce brand's shop
+    // Bonne Saison (bonnesaison.houseofsenses.vn): the jam & sauce brand's shop
     RecolteOrders,
     RecolteProducts,
     RecolteCategories,

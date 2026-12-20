@@ -14,7 +14,7 @@ import { RECOLTE_GROUP, hideRecolte, recolteCan } from "./access";
 import { PAYMENT_METHODS, availableMethods, isMethod, isOnline, nextStep, sandboxOn, type PaymentMethod, type PaymentSettings } from "./payments";
 
 /**
- * Orders from recolte.houseofsenses.vn. Anyone may place one; only Récolte staff can see them.
+ * Orders from bonnesaison.houseofsenses.vn. Anyone may place one; only Bonne Saison staff can see them.
  * The site sends only the products, how many, and the buyer's details: names, prices, delivery and
  * the total are worked out here from the CMS, so nobody can change a price from the browser.
  * A new order is sent to the team's Telegram, and so is a payment.
@@ -112,7 +112,7 @@ const methodLabel = (m: unknown) => PAYMENT_METHODS.find((p) => p.value === m)?.
 const notify: CollectionAfterChangeHook<RecolteOrder> = async ({ doc, operation, req }) => {
   if (operation !== "create") return doc;
   const lines = [
-    `🍓 Récolte de Saison: new order ${doc.code}`,
+    `🍓 Bonne Saison: new order ${doc.code}`,
     "",
     `${doc.customerName} · ${doc.phone}${doc.email ? ` · ${doc.email}` : ""}`,
     doc.deliveryMethod === "pickup" ? "Pick up" : `Deliver to: ${doc.address}${doc.city ? `, ${doc.city}` : ""}`,
@@ -128,7 +128,7 @@ const notify: CollectionAfterChangeHook<RecolteOrder> = async ({ doc, operation,
   try {
     await sendTelegramMessage(lines.join("\n"));
   } catch (err) {
-    req.payload.logger.error({ err }, "Could not send the Récolte order to Telegram");
+    req.payload.logger.error({ err }, "Could not send the Bonne Saison order to Telegram");
   }
   return doc;
 };
@@ -220,10 +220,10 @@ export async function recordPayment(
   if (paid) {
     try {
       await sendTelegramMessage(
-        `💳 Récolte de Saison: ${order.code} paid ${vnd(order.total ?? 0)} by ${methodLabel(attempt.method)}${attempt.simulated ? " (SIMULATED, no money moved)" : ""}`,
+        `💳 Bonne Saison: ${order.code} paid ${vnd(order.total ?? 0)} by ${methodLabel(attempt.method)}${attempt.simulated ? " (SIMULATED, no money moved)" : ""}`,
       );
     } catch (err) {
-      req.payload.logger.error({ err }, "Could not send the Récolte payment to Telegram");
+      req.payload.logger.error({ err }, "Could not send the Bonne Saison payment to Telegram");
     }
   }
   return updated;
@@ -295,7 +295,7 @@ export const RecolteOrders: CollectionConfig = {
     useAsTitle: "code",
     defaultColumns: ["code", "customerName", "phone", "total", "status", "paymentMethod", "paymentStatus", "createdAt"],
     hidden: hideRecolte,
-    description: "Orders from the Récolte de Saison site. Each new one also goes to Telegram.",
+    description: "Orders from the Bonne Saison site. Each new one also goes to Telegram.",
   },
   hooks: { beforeChange: [priceOrder, syncPaid], afterChange: [notify] },
   endpoints: [lookupEndpoint, payEndpoint],
