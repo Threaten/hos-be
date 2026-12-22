@@ -1,8 +1,8 @@
-import { APIError, type CollectionBeforeChangeHook, type Endpoint, type PayloadRequest } from 'payload'
+import { APIError, type CollectionBeforeChangeHook, type Endpoint, type Payload, type PayloadRequest } from 'payload'
 
 import { RESTAURANT_TIME_ZONE, restaurantDateKey } from '@/collections/ClosedDays'
-import type { Customer, Tenant } from '@/payload-types'
-import { fits, fullRanges, mergeBookings, readSheet, toMinutes, type MinuteRange, type SheetBooking, type WebBooking } from './tables'
+import type { Customer, Reservation, Tenant } from '@/payload-types'
+import { findCopies, fits, fullRanges, mergeBookings, readSheet, toMinutes, type MinuteRange, type SheetBooking, type WebBooking } from './tables'
 
 const DAY_MS = 864e5
 const midnight = (day: string) => new Date(`${day}T00:00:00+07:00`)
@@ -16,7 +16,7 @@ const minuteOf = (value: string) => {
   return h! * 60 + m!
 }
 
-// ─── The booking sheet, read again every few minutes ─────────────────────────
+// ─── The booking sheet, read again every few seconds while someone books ─────
 
 /** The CSV address of a Google Sheet tab; null for any other link */
 export function sheetCsvUrl(link?: string | null): string | null {
@@ -25,18 +25,21 @@ export function sheetCsvUrl(link?: string | null): string | null {
   return `https://docs.google.com/spreadsheets/d/${m[1]}/export?format=csv&gid=${link!.match(/[#?&]gid=(\d+)/)?.[1] ?? '0'}`
 }
 
-const FRESH_MS = 3 * 60_000
+const FRESH_MS = 5_000
+/** Nobody looked at the form for a while: too old to show even for a moment */
+const OLD_MS = 60_000
+/** After a failed read, so Google is not asked again and again when it refuses */
 const RETRY_MS = 30_000
-type Copy = { rows: SheetBooking[]; next: number; read?: boolean; loading?: Promise<void> }
+type Copy = { rows: SheetBooking[]; next: number; readAt: number; loading?: Promise<void> }
 // Kept in memory only: guests' names never go to the database from here
 const copies = new Map<string, Copy>()
 
 /** `wait`: read an old copy again first (when a booking is sent); otherwise answer at once and refresh behind it */
-async function sheetBookings(req: PayloadRequest, wait: boolean, link?: string | null, outlet?: string | null): Promise<SheetBooking[]> {
+async function sheetBookings(payload: Payload, wait: boolean, link?: string | null, outlet?: string | null): Promise<SheetBooking[]> {
   const url = sheetCsvUrl(link)
   if (!url || !outlet?.trim()) return []
   const key = `${url} ${outlet}`
-  const copy = copies.get(key) ?? { rows: [], next: 0 }
+  const copy = copies.get(key) ?? { rows: [], next: 0, readAt: 0 }
   copies.set(key, copy)
   if (Date.now() >= copy.next) {
     copy.loading ??= (async () => {
@@ -45,19 +48,27 @@ async function sheetBookings(req: PayloadRequest, wait: boolean, link?: string |
         if (!res.ok || !res.headers.get('content-type')?.includes('text/csv')) throw new Error(`the sheet answered ${res.status}`)
         copy.rows = readSheet(await res.text(), outlet)
         copy.next = Date.now() + FRESH_MS
-        copy.read = true
+        copy.readAt = Date.now()
       } catch (err) {
         // The last copy that could be read stays in use
         copy.next = Date.now() + RETRY_MS
-        req.payload.logger.error({ err }, 'Booking sheet not read')
+        payload.logger.error({ err }, 'Booking sheet not read')
       } finally {
         copy.loading = undefined
       }
     })()
-    if (wait || !copy.read) await copy.loading
+    if (wait || Date.now() - copy.readAt > OLD_MS) await copy.loading
   }
   return copy.rows
 }
+
+const asWebBooking = (d: Reservation): WebBooking => ({
+  id: d.id,
+  day: restaurantDateKey(d.reservationDateTime),
+  start: minuteOf(d.reservationDateTime),
+  guests: d.numberOfGuests,
+  name: (d.customer as Customer | null)?.customerName ?? '',
+})
 
 // ─── Full times ──────────────────────────────────────────────────────────────
 
@@ -107,7 +118,7 @@ async function loadFull(req: PayloadRequest, branchId: string, from: string, day
     largeSeats: setup.seatsPerLargeTable || 0,
   }
 
-  const sheet = await sheetBookings(req, wait, setup.sheetUrl, setup.sheetOutlet)
+  const sheet = await sheetBookings(req.payload, wait, setup.sheetUrl, setup.sheetOutlet)
   const { docs } = await req.payload.find({
     collection: 'reservations',
     where: {
@@ -127,13 +138,7 @@ async function loadFull(req: PayloadRequest, branchId: string, from: string, day
   const saved = new Set(docs.map((d) => d.letterCode))
   holds = holds.filter((h) => h.until > Date.now())
   const web: WebBooking[] = [
-    ...docs.map((d) => ({
-      id: d.id,
-      day: restaurantDateKey(d.reservationDateTime),
-      start: minuteOf(d.reservationDateTime),
-      guests: d.numberOfGuests,
-      name: (d.customer as Customer | null)?.customerName ?? '',
-    })),
+    ...docs.map(asWebBooking),
     ...holds.filter((h) => h.branch === branchId && !saved.has(h.id)),
   ]
   const byDay = new Map<string, { start: number; guests: number }[]>()
@@ -192,4 +197,70 @@ export const refuseFullTimes: CollectionBeforeChangeHook = async ({ data, operat
   }
   holds.push({ id: data.letterCode, name: '', branch, day, start, guests, until: Date.now() + HOLD_MS })
   return data
+}
+
+// ─── The sheet has the last word ─────────────────────────────────────────────
+
+/**
+ * Staff check a website booking and then copy it into the sheet, so a pending booking found there becomes
+ * Confirmed. Nothing else changes: cancelled bookings stay cancelled, and one not in the sheet stays pending.
+ */
+export async function confirmFromSheet(payload: Payload): Promise<number> {
+  let confirmed = 0
+  const { docs: branches } = await payload.find({ collection: 'tenants', pagination: false, depth: 0, overrideAccess: true })
+  for (const branch of branches) {
+    const setup = branch.tableBooking
+    if (!setup?.sheetUrl) continue
+    const today = restaurantDateKey(new Date())
+    const { docs } = await payload.find({
+      collection: 'reservations',
+      where: {
+        and: [
+          { branch: { equals: branch.id } },
+          { status: { not_equals: 'Cancelled' } },
+          { reservationDateTime: { greater_than_equal: midnight(today).toISOString() } },
+        ],
+      },
+      pagination: false,
+      depth: 1,
+      overrideAccess: true,
+    })
+    const pending = new Set(docs.filter((d) => d.status === 'Pending').map((d) => d.id))
+    if (!pending.size) continue
+    const sheet = await sheetBookings(payload, true, setup.sheetUrl, setup.sheetOutlet)
+    for (const [booking, row] of findCopies(docs.map(asWebBooking), sheet.filter((r) => r.day >= today))) {
+      if (row.cancelled || !pending.has(booking.id)) continue
+      // Only if still pending: staff may have just changed it by hand
+      const done = await payload.update({
+        collection: 'reservations',
+        where: { and: [{ id: { equals: booking.id } }, { status: { equals: 'Pending' } }] },
+        data: { status: 'Confirmed' },
+        depth: 0,
+        overrideAccess: true,
+      })
+      confirmed += done.docs.length
+      for (const e of done.errors) payload.logger.error(`Booking ${booking.id} not confirmed: ${e.message}`)
+    }
+  }
+  return confirmed
+}
+
+const CONFIRM_EVERY_MS = 60_000
+const timers = globalThis as { confirmFromSheetTimer?: NodeJS.Timeout }
+
+/** Looks at the sheet every minute on the live server, also when nobody has the booking form open */
+export function startConfirmingFromSheet(payload: Payload): void {
+  if (process.env.NODE_ENV !== 'production' || process.env.NEXT_PHASE === 'phase-production-build') return
+  if (timers.confirmFromSheetTimer) return
+  let busy = false
+  timers.confirmFromSheetTimer = setInterval(() => {
+    if (busy) return
+    busy = true
+    confirmFromSheet(payload)
+      .catch((err) => payload.logger.error({ err }, 'Could not confirm bookings from the sheet'))
+      .finally(() => {
+        busy = false
+      })
+  }, CONFIRM_EVERY_MS)
+  timers.confirmFromSheetTimer.unref()
 }

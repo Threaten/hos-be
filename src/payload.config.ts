@@ -26,6 +26,7 @@ import { ShopPosts } from "./collections/ShopPosts";
 import { Customers } from "./collections/Customers";
 import { Reservations } from "./collections/Reservations";
 import { ClosedDays } from "./collections/ClosedDays";
+import { startConfirmingFromSheet } from "./collections/Reservations/availability";
 import { Articles } from "./collections/Articles";
 import { DataRequests } from "./collections/DataRequests";
 import { ContactMessages } from "./collections/ContactMessages";
@@ -130,6 +131,8 @@ export default buildConfig({
   // Bring every branch's spin-prize voucher reasons up to date on start-up
   // (covers prizes that existed before the reasons were linked to the wheel)
   onInit: async (payload) => {
+    // Website bookings that staff copied into the booking sheet become Confirmed
+    startConfirmingFromSheet(payload);
     // Built-in roles, accounts still on the old fixed roles, stored permissions
     await seedRoles(payload).catch((err) => payload.logger.error({ err }, "Could not set up roles"));
     const { docs } = await payload.find({ collection: "tenants", pagination: false, depth: 0 });

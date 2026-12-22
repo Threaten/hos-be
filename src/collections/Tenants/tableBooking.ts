@@ -72,7 +72,7 @@ export const tableBooking: Field = {
           admin: {
             width: "67%",
             description:
-              "Bookings in the sheet take a table too. Open the tab with all bookings (Note bàn) and copy the link from there. Read every 3 minutes; the website never changes the sheet. A website booking copied there under the same name is counted once; write “hủy” in the note to free the table.",
+              "Bookings in the sheet take a table too. Open the tab with all bookings (Note bàn) and copy the link from there. Read every 5 seconds while someone has the booking form open; the website never changes the sheet. A website booking copied there under the same name is counted once and becomes Confirmed; write “hủy” in the note to free the table.",
           },
         },
         {

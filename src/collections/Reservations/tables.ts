@@ -149,12 +149,12 @@ function sameName(a: string, b: string): boolean {
 const COPY_WITHIN = 120
 
 /**
- * Bookings from the website and the sheet together. Staff copy website bookings into the sheet, so one with the
- * same day and name and about the same time is counted once, as the sheet has it (also when the sheet says it is
- * cancelled). When unsure both count: better a table too many held than one promised twice.
+ * Which row of the sheet each website booking was copied to: same day and name, about the same time.
+ * Each row belongs to one booking at most, the nearest in time; rows still standing go before cancelled ones.
  */
-export function mergeBookings(web: WebBooking[], sheet: SheetBooking[]): (Party & { day: string })[] {
+export function findCopies(web: WebBooking[], sheet: SheetBooking[]): Map<WebBooking, SheetBooking> {
   const left = new Set(web)
+  const copies = new Map<WebBooking, SheetBooking>()
   for (const row of [...sheet].sort((a, b) => Number(a.cancelled) - Number(b.cancelled))) {
     let best: WebBooking | null = null
     for (const w of left) {
@@ -162,7 +162,19 @@ export function mergeBookings(web: WebBooking[], sheet: SheetBooking[]): (Party 
       if (w.day !== row.day || apart > COPY_WITHIN || !sameName(w.name, row.name)) continue
       if (!best || apart < Math.abs(best.start - row.start)) best = w
     }
-    if (best) left.delete(best)
+    if (!best) continue
+    left.delete(best)
+    copies.set(best, row)
   }
-  return [...sheet.filter((r) => !r.cancelled), ...left].map(({ day, start, guests }) => ({ day, start, guests }))
+  return copies
+}
+
+/**
+ * Bookings from the website and the sheet together. The sheet has the last word: a website booking copied there
+ * is counted once, as the sheet has it (also when the sheet says it is cancelled). When unsure both count: better
+ * a table too many held than one promised twice.
+ */
+export function mergeBookings(web: WebBooking[], sheet: SheetBooking[]): (Party & { day: string })[] {
+  const copies = findCopies(web, sheet)
+  return [...sheet.filter((r) => !r.cancelled), ...web.filter((w) => !copies.has(w))].map(({ day, start, guests }) => ({ day, start, guests }))
 }
