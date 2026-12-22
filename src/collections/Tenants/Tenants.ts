@@ -1,5 +1,6 @@
 import type { CollectionConfig, Field } from "payload";
 import { openingHoursRow } from "./openingHours";
+import { tableBooking } from "./tableBooking";
 import { guideTab, vietnameseTab } from "./guide";
 import { shopTab } from "./shop";
 import { richText, richTextPlain } from "../../fields/richTextField";
@@ -497,6 +498,7 @@ export const Tenants: CollectionConfig = {
           description: "Shown in the header, home headline, footer map and contacts, and on the Contact and Reservation pages.",
           fields: [
             openingHoursRow,
+            tableBooking,
             {
               name: "address",
               type: "text",

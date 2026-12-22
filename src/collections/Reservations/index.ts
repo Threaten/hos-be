@@ -3,6 +3,7 @@ import { closedDateFor, restaurantDateKey } from '@/collections/ClosedDays'
 import { allowAt, allowCreateAt, hideUnless } from '@/access/permissions'
 import { sendReservationTelegramNotification } from '@/hooks/sendTelegramNotification'
 import { consentField, recordConsent } from '@/fields/consent'
+import { availabilityEndpoint, refuseFullTimes } from './availability'
 import { letterEndpoint, setLetterCode } from './letter'
 
 /**
@@ -38,7 +39,7 @@ export const Reservations: CollectionConfig = {
   slug: 'reservations',
   hooks: {
     beforeValidate: [refuseClosedDays, recordConsent],
-    beforeChange: [setLetterCode],
+    beforeChange: [setLetterCode, refuseFullTimes],
     afterChange: [sendReservationTelegramNotification],
   },
   access: {
@@ -49,7 +50,7 @@ export const Reservations: CollectionConfig = {
     update: allowAt('reservations', 'update'),
     delete: allowAt('reservations', 'delete'),
   },
-  endpoints: [letterEndpoint],
+  endpoints: [availabilityEndpoint, letterEndpoint],
   admin: {
     useAsTitle: 'customer',
     hidden: hideUnless('reservations'),

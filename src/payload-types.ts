@@ -693,6 +693,31 @@ export interface Tenant {
    */
   weekendHours?: string | null;
   /**
+   * The booking form greys out the times with no free table. To lock a time by hand, add it under Reservations › Days without bookings. Staff can always add a booking in the admin.
+   */
+  tableBooking?: {
+    /**
+     * Leave empty to take bookings without counting tables.
+     */
+    tables?: number | null;
+    /**
+     * How long a party keeps its table.
+     */
+    turnMinutes?: number | null;
+    /**
+     * A bigger party takes two tables or more.
+     */
+    seatsPerTable?: number | null;
+    /**
+     * Bookings in the sheet take a table too. Open the tab with all bookings (Note bàn) and copy the link from there. Read every 3 minutes; the website never changes the sheet. A website booking copied there under the same name is counted once; write “hủy” in the note to free the table.
+     */
+    sheetUrl?: string | null;
+    /**
+     * As written in the outlet column (H).
+     */
+    sheetOutlet?: string | null;
+  };
+  /**
    * Also what the footer map and every “directions” link search for.
    */
   address?: string | null;
@@ -1009,7 +1034,7 @@ export interface ContactMessage {
   createdAt: string;
 }
 /**
- * A private event, a holiday, a full house: add the day (or a run of days) and the booking form greys it out and shows the note. Bookings added by staff in the admin are still allowed. Past days can stay; they are ignored.
+ * A private event, a holiday, a full house: add the day (or a run of days) and the booking form greys it out and shows the note. To lock only part of a day, fill in the hours too. Bookings added by staff in the admin are still allowed. Past days can stay; they are ignored.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "closed-days".
@@ -1022,6 +1047,14 @@ export interface ClosedDay {
    * For more than one day in a row; the last day closed.
    */
   to?: string | null;
+  /**
+   * Only for part of the day: the first arrival time that is locked.
+   */
+  startTime?: string | null;
+  /**
+   * Guests can arrive again from this time. Leave both empty to close the whole day.
+   */
+  endTime?: string | null;
   /**
    * Shown next to the day on the booking form. Optional.
    */
@@ -1742,6 +1775,15 @@ export interface TenantsSelect<T extends boolean = true> {
       };
   openingHours?: T;
   weekendHours?: T;
+  tableBooking?:
+    | T
+    | {
+        tables?: T;
+        turnMinutes?: T;
+        seatsPerTable?: T;
+        sheetUrl?: T;
+        sheetOutlet?: T;
+      };
   address?: T;
   location?:
     | T
@@ -1887,6 +1929,8 @@ export interface ClosedDaysSelect<T extends boolean = true> {
   branch?: T;
   from?: T;
   to?: T;
+  startTime?: T;
+  endTime?: T;
   reason?: T;
   title?: T;
   updatedAt?: T;
