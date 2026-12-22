@@ -697,7 +697,7 @@ export interface Tenant {
    */
   tableBooking?: {
     /**
-     * Leave empty to take bookings without counting tables.
+     * All tables, large ones included. Leave empty to take bookings without counting tables.
      */
     tables?: number | null;
     /**
@@ -705,9 +705,17 @@ export interface Tenant {
      */
     turnMinutes?: number | null;
     /**
-     * A bigger party takes two tables or more.
+     * A bigger party takes a large table, or two tables or more.
      */
     seatsPerTable?: number | null;
+    /**
+     * How many of the tables above seat more guests.
+     */
+    largeTables?: number | null;
+    /**
+     * Kept for parties that need one; smaller parties use them when no other table is left.
+     */
+    seatsPerLargeTable?: number | null;
     /**
      * Bookings in the sheet take a table too. Open the tab with all bookings (Note bàn) and copy the link from there. Read every 3 minutes; the website never changes the sheet. A website booking copied there under the same name is counted once; write “hủy” in the note to free the table.
      */
@@ -1781,6 +1789,8 @@ export interface TenantsSelect<T extends boolean = true> {
         tables?: T;
         turnMinutes?: T;
         seatsPerTable?: T;
+        largeTables?: T;
+        seatsPerLargeTable?: T;
         sheetUrl?: T;
         sheetOutlet?: T;
       };

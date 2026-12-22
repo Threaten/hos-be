@@ -19,7 +19,7 @@ export const tableBooking: Field = {
           label: "Number of tables",
           type: "number",
           min: 1,
-          admin: { width: "33%", placeholder: "10", step: 1, description: "Leave empty to take bookings without counting tables." },
+          admin: { width: "33%", placeholder: "10", step: 1, description: "All tables, large ones included. Leave empty to take bookings without counting tables." },
         },
         {
           name: "turnMinutes",
@@ -35,7 +35,26 @@ export const tableBooking: Field = {
           type: "number",
           min: 1,
           defaultValue: 4,
-          admin: { width: "33%", step: 1, description: "A bigger party takes two tables or more." },
+          admin: { width: "33%", step: 1, description: "A bigger party takes a large table, or two tables or more." },
+        },
+      ],
+    },
+    {
+      type: "row",
+      fields: [
+        {
+          name: "largeTables",
+          label: "Of these, large tables (optional)",
+          type: "number",
+          min: 0,
+          admin: { width: "50%", placeholder: "4", step: 1, description: "How many of the tables above seat more guests." },
+        },
+        {
+          name: "seatsPerLargeTable",
+          label: "Guests per large table",
+          type: "number",
+          min: 1,
+          admin: { width: "50%", placeholder: "6", step: 1, description: "Kept for parties that need one; smaller parties use them when no other table is left." },
         },
       ],
     },

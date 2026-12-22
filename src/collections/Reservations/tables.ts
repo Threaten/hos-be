@@ -7,7 +7,8 @@
  */
 
 export type Party = { start: number; guests: number }
-export type TableRules = { tables: number; turn: number; seats: number }
+/** `tables` is all of them; `large` of those seat `largeSeats`, the others `seats` */
+export type TableRules = { tables: number; turn: number; seats: number; large?: number; largeSeats?: number }
 /** Minutes of the day, both ends included */
 export type MinuteRange = [number, number]
 
@@ -23,16 +24,32 @@ export function toMinutes(value?: string | null): number | null {
   return h > 24 || min > 59 || h * 60 + min > DAY ? null : h * 60 + min
 }
 
-export const tablesFor = (guests: number, seats: number) => Math.max(1, Math.ceil((guests || 1) / Math.max(1, seats)))
+/**
+ * The tables a party takes: as few as possible, and large ones only when it doesn't fit without.
+ * With tables of 5 and 6: 5 guests take any table, 6 a large one, 7 any two.
+ */
+export function tablesFor(guests: number, { tables, seats, large = 0, largeSeats = 0 }: TableRules): { all: number; large: number } {
+  const extra = large > 0 ? Math.max(0, largeSeats - seats) : 0
+  for (let all = 1; all < tables; all++) {
+    const short = guests - all * seats
+    const needed = short <= 0 ? 0 : extra ? Math.ceil(short / extra) : Infinity
+    if (needed <= Math.min(all, large)) return { all, large: needed }
+  }
+  return { all: Math.max(tables, Math.ceil(guests / seats)), large: 0 }
+}
 
 /** Can a party of `guests` arrive at `start` and keep a table for the whole turn? */
-export function fits(parties: Party[], start: number, guests: number, { tables, turn, seats }: TableRules): boolean {
-  const need = tablesFor(guests, seats)
+export function fits(parties: Party[], start: number, guests: number, rules: TableRules): boolean {
+  const { tables, turn, large = 0 } = rules
+  const need = tablesFor(guests, rules)
+  const seated = parties.map((p) => ({ start: p.start, ...tablesFor(p.guests, rules) }))
   // The number of taken tables only goes up when a party arrives, so those moments are enough
   const moments = [start, ...parties.map((p) => p.start).filter((s) => s > start && s < start + turn)]
   return moments.every((t) => {
-    const taken = parties.reduce((n, p) => n + (p.start <= t && t < p.start + turn ? tablesFor(p.guests, seats) : 0), 0)
-    return taken + need <= tables
+    const now = seated.filter((p) => p.start <= t && t < p.start + turn)
+    const taken = (kind: 'all' | 'large') => now.reduce((n, p) => n + p[kind], 0)
+    // Large tables only matter to a party that needs one: a small party can be seated at any table left
+    return taken('all') + need.all <= tables && (need.large === 0 || taken('large') + need.large <= large)
   })
 }
 

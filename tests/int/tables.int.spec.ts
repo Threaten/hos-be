@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fits, fullRanges, mergeBookings, readSheet, toMinutes } from "../../src/collections/Reservations/tables";
+import { fits, fullRanges, mergeBookings, readSheet, tablesFor, toMinutes } from "../../src/collections/Reservations/tables";
 
 const rules = { tables: 10, turn: 120, seats: 4 };
 const at = (time: string, n = 1, guests = 2) => Array.from({ length: n }, () => ({ start: toMinutes(time)!, guests }));
@@ -20,6 +20,29 @@ describe("free tables", () => {
     const parties = at("19:00", 9);
     expect(fits(parties, toMinutes("19:00")!, 4, rules)).toBe(true);
     expect(fits(parties, toMinutes("19:00")!, 5, rules)).toBe(false);
+  });
+});
+
+describe("tables of two sizes", () => {
+  // Red Bistro: 4 tables of 6 and 6 tables of 5
+  const red = { tables: 10, turn: 120, seats: 5, large: 4, largeSeats: 6 };
+  const seven = toMinutes("19:00")!;
+
+  it("gives each party the fewest tables", () => {
+    expect([5, 6, 7, 10, 11, 12, 13].map((g) => Object.values(tablesFor(g, red)))).toEqual([
+      [1, 0], [1, 1], [2, 0], [2, 0], [2, 1], [2, 2], [3, 0],
+    ]);
+  });
+
+  it("stops at four parties of 6 on one table each, while smaller parties still fit", () => {
+    const sixes = at("19:00", 4, 6);
+    expect(fits(sixes, seven, 6, red)).toBe(false);
+    expect(fits(sixes, seven, 5, red)).toBe(true);
+    expect(fits([...sixes, ...at("19:00", 6)], seven, 2, red)).toBe(false);
+  });
+
+  it("lets a party of 6 take the last table when a large one can be kept free", () => {
+    expect(fits(at("19:00", 9), seven, 6, red)).toBe(true);
   });
 });
 

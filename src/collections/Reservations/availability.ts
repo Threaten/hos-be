@@ -99,7 +99,13 @@ async function loadFull(req: PayloadRequest, branchId: string, from: string, day
 
   const setup = branch.tableBooking
   if (!setup?.tables) return locked
-  const rules = { tables: setup.tables, turn: setup.turnMinutes || 120, seats: setup.seatsPerTable || 4 }
+  const rules = {
+    tables: setup.tables,
+    turn: setup.turnMinutes || 120,
+    seats: setup.seatsPerTable || 4,
+    large: Math.min(setup.largeTables || 0, setup.tables),
+    largeSeats: setup.seatsPerLargeTable || 0,
+  }
 
   const sheet = await sheetBookings(req, wait, setup.sheetUrl, setup.sheetOutlet)
   const { docs } = await req.payload.find({
