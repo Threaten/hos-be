@@ -4,6 +4,7 @@ import { allowAt, allowCreateAt, hideUnless } from '@/access/permissions'
 import { sendReservationTelegramNotification } from '@/hooks/sendTelegramNotification'
 import { consentField, recordConsent } from '@/fields/consent'
 import { availabilityEndpoint, refuseFullTimes } from './availability'
+import { refuseOutsideHours } from './hours'
 import { letterEndpoint, setLetterCode } from './letter'
 
 /**
@@ -38,7 +39,7 @@ const refuseClosedDays: CollectionBeforeValidateHook = async ({ data, operation,
 export const Reservations: CollectionConfig = {
   slug: 'reservations',
   hooks: {
-    beforeValidate: [refuseClosedDays, recordConsent],
+    beforeValidate: [refuseClosedDays, refuseOutsideHours, recordConsent],
     beforeChange: [setLetterCode, refuseFullTimes],
     afterChange: [sendReservationTelegramNotification],
   },
