@@ -16,6 +16,16 @@ export const RecolteSite: GlobalConfig = {
   admin: { group: RECOLTE_GROUP, hidden: hideRecolte },
   fields: [
     {
+      name: "shopOpen",
+      type: "checkbox",
+      label: "Shop open: take orders from the website",
+      defaultValue: false,
+      admin: {
+        description:
+          "Unticked, the website says the shop is opening soon and every order from the public is refused; staff can still add orders here. Ticked, buyers can order: at once in the system, and the website's pages follow within a minute or two. Before opening, check the prices, the delivery fee and the ways to pay (Delivery & payment), above all Simulated payments.",
+      },
+    },
+    {
       type: "tabs",
       tabs: [
         {

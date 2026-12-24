@@ -4,6 +4,7 @@ import {
   addDataAndFileToRequest,
   type CollectionAfterChangeHook,
   type CollectionBeforeChangeHook,
+  type CollectionBeforeValidateHook,
   type CollectionConfig,
   type Endpoint,
   type PayloadRequest,
@@ -14,7 +15,8 @@ import { RECOLTE_GROUP, hideRecolte, recolteCan } from "./access";
 import { PAYMENT_METHODS, availableMethods, isMethod, isOnline, nextStep, sandboxOn, type PaymentMethod, type PaymentSettings } from "./payments";
 
 /**
- * Orders from bonnesaison.houseofsenses.vn. Anyone may place one; only Bonne Saison staff can see them.
+ * Orders from bonnesaison.houseofsenses.vn. While the shop is open (Site & checkout → Shop open) anyone
+ * may place one; while it is closed only signed-in staff can. Only Bonne Saison staff can see them.
  * The site sends only the products, how many, and the buyer's details: names, prices, delivery and
  * the total are worked out here from the CMS, so nobody can change a price from the browser.
  * A new order is sent to the team's Telegram, and so is a payment.
@@ -37,6 +39,18 @@ const newCode = () => {
 
 const idOf = (v: unknown): string | null =>
   v && typeof v === "object" ? String((v as { id: unknown }).id) : v ? String(v) : null;
+
+/**
+ * While the shop is closed, only signed-in staff may add an order. The website shows this message as
+ * it is, so it is in the buyer's language. Runs first, so nothing is checked, saved or sent to Telegram.
+ */
+const refuseWhileClosed: CollectionBeforeValidateHook<RecolteOrder> = async ({ data, operation, req }) => {
+  if (operation !== "create" || req.user) return data;
+  const site = await req.payload.findGlobal({ slug: "recolte-site", depth: 0, overrideAccess: true, req });
+  if (!site.shopOpen)
+    throw new APIError(data?.lang === "en" ? "The shop is not taking orders yet." : "Cửa hàng chưa mở đặt hàng.", 403, null, true);
+  return data;
+};
 
 /** On a new order: real prices, delivery and total; a fresh order number; status New */
 const priceOrder: CollectionBeforeChangeHook<RecolteOrder> = async ({ data, operation, req }) => {
@@ -285,7 +299,7 @@ export const RecolteOrders: CollectionConfig = {
   labels: { singular: "Order", plural: "Orders" },
   defaultSort: "-createdAt",
   access: {
-    create: () => true,
+    create: () => true, // the public only while the shop is open: refuseWhileClosed
     read: recolteCan("read"),
     update: recolteCan("update"),
     delete: recolteCan("delete"),
@@ -297,7 +311,7 @@ export const RecolteOrders: CollectionConfig = {
     hidden: hideRecolte,
     description: "Orders from the Bonne Saison site. Each new one also goes to Telegram.",
   },
-  hooks: { beforeChange: [priceOrder, syncPaid], afterChange: [notify] },
+  hooks: { beforeValidate: [refuseWhileClosed], beforeChange: [priceOrder, syncPaid], afterChange: [notify] },
   endpoints: [lookupEndpoint, payEndpoint],
   fields: [
     { name: "code", type: "text", label: "Order no.", unique: true, index: true, admin: { readOnly: true, position: "sidebar" } },

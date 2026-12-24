@@ -2483,6 +2483,10 @@ export interface PrivacyPolicy {
  */
 export interface RecolteSite {
   id: string;
+  /**
+   * Unticked, the website says the shop is opening soon and every order from the public is refused; staff can still add orders here. Ticked, buyers can order: at once in the system, and the website's pages follow within a minute or two. Before opening, check the prices, the delivery fee and the ways to pay (Delivery & payment), above all Simulated payments.
+   */
+  shopOpen?: boolean | null;
   announcement?: {
     enabled?: boolean | null;
     message?: string | null;
@@ -2781,6 +2785,7 @@ export interface PrivacyPolicySelect<T extends boolean = true> {
  * via the `definition` "recolte-site_select".
  */
 export interface RecolteSiteSelect<T extends boolean = true> {
+  shopOpen?: T;
   announcement?:
     | T
     | {
