@@ -48,7 +48,7 @@ const refuseWhileClosed: CollectionBeforeValidateHook<RecolteOrder> = async ({ d
   if (operation !== "create" || req.user) return data;
   const site = await req.payload.findGlobal({ slug: "recolte-site", depth: 0, overrideAccess: true, req });
   if (!site.shopOpen)
-    throw new APIError(data?.lang === "en" ? "The shop is not taking orders yet." : "Cửa hàng chưa mở đặt hàng.", 403, null, true);
+    throw new APIError(data?.lang === "en" ? "We are not taking orders yet." : "Bonne Saison chưa nhận đặt hàng.", 403, null, true);
   return data;
 };
 
@@ -56,9 +56,11 @@ const refuseWhileClosed: CollectionBeforeValidateHook<RecolteOrder> = async ({ d
 const priceOrder: CollectionBeforeChangeHook<RecolteOrder> = async ({ data, operation, req }) => {
   if (operation !== "create") return data;
   const staff = Boolean(req.user);
+  // The website shows these messages as they are, so they are in the buyer's language
+  const say = (vi: string, en: string) => (data.lang === "en" ? en : vi);
 
   const rows = (data.items ?? []).filter((r) => /^[a-f0-9]{24}$/i.test(idOf(r?.product) ?? "") && Number(r?.quantity) > 0);
-  if (!rows.length) throw new APIError("The order has no products.", 400, null, true);
+  if (!rows.length) throw new APIError(say("Đơn hàng chưa có sản phẩm.", "Your order has no products."), 400, null, true);
 
   const ids = [...new Set(rows.map((r) => idOf(r.product)!))];
   const { docs } = await req.payload.find({
@@ -73,8 +75,8 @@ const priceOrder: CollectionBeforeChangeHook<RecolteOrder> = async ({ data, oper
 
   const items = rows.map((r) => {
     const product = byId.get(idOf(r.product)!);
-    if (!product || (!product.published && !staff)) throw new APIError("A product in the order is no longer sold.", 400, null, true);
-    if (product.stock === "out" && !staff) throw new APIError(`${product.name} is sold out.`, 400, null, true);
+    if (!product || (!product.published && !staff)) throw new APIError(say("Một sản phẩm trong đơn hàng không còn được bán.", "A product in your order is no longer sold."), 400, null, true);
+    if (product.stock === "out" && !staff) throw new APIError(say(`${product.name} đã hết hàng.`, `${product.nameEn || product.name} is sold out.`), 400, null, true);
     const quantity = Math.min(MAX_QTY, Math.max(1, Math.floor(Number(r.quantity))));
     return {
       product: product.id,
@@ -93,7 +95,7 @@ const priceOrder: CollectionBeforeChangeHook<RecolteOrder> = async ({ data, oper
   const delivery = data.deliveryMethod === "pickup" && site.pickupAddress ? "pickup" : "delivery";
   const shipping = delivery === "pickup" || free ? 0 : (site.shippingFee ?? 0);
 
-  if (delivery === "delivery" && !data.address?.trim()) throw new APIError("Please give a delivery address.", 400, null, true);
+  if (delivery === "delivery" && !data.address?.trim()) throw new APIError(say("Vui lòng nhập địa chỉ giao hàng.", "Please enter a delivery address."), 400, null, true);
   const methods = availableMethods(site as PaymentSettings);
   const payment: PaymentMethod = isMethod(data.paymentMethod) && methods.includes(data.paymentMethod) ? data.paymentMethod : (methods[0] ?? "cod");
 
