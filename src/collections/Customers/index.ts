@@ -1,13 +1,14 @@
-import type { CollectionConfig } from 'payload'
-import { anyone } from '@/access/roles'
+import type { Access, CollectionConfig } from 'payload'
 import { allowAnywhere } from '@/access/permissions'
+
+/** Names and phone numbers: never for the public. The website's forms go through fields/guest.ts. */
+const staff: Access = ({ req }) => Boolean(req.user)
 
 export const Customers: CollectionConfig = {
   slug: 'customers',
   access: {
-    // Public website looks up / creates customers when submitting forms
-    create: anyone,
-    read: anyone,
+    create: staff,
+    read: staff,
     update: allowAnywhere('customers', 'update'),
     delete: allowAnywhere('customers', 'delete'),
   },

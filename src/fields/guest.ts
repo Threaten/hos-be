@@ -54,11 +54,6 @@ export async function findCustomer(req: PayloadRequest, phone: string) {
 /** Checks the name, the phone number and the branch of a form sent by the website, before anything is saved */
 export const checkGuest: CollectionBeforeValidateHook = async ({ data, operation, req }) => {
   if (operation !== "create" || req.user || !data) return data;
-  // The website before this change sends a customer it looked up itself; goes away once the new one is live
-  if (data.customer && !data.guestName && !data.guestPhone) {
-    await openBranch(req, data.branch);
-    return { ...data, status: "Pending" };
-  }
   const name = cleanName(data.guestName);
   if (!name) throw refuse("Please give your name.");
   const phone = cleanPhone(data.guestPhone);
