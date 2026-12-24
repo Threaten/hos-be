@@ -3,7 +3,9 @@ import { closedDateFor, restaurantDateKey } from '@/collections/ClosedDays'
 import { allowAt, allowCreateAt, hideUnless } from '@/access/permissions'
 import { sendReservationTelegramNotification } from '@/hooks/sendTelegramNotification'
 import { consentField, recordConsent } from '@/fields/consent'
+import { checkGuest, guestFields, saveGuest } from '@/fields/guest'
 import { availabilityEndpoint, refuseFullTimes } from './availability'
+import { checkBooking } from './check'
 import { refuseOutsideHours } from './hours'
 import { letterEndpoint, setLetterCode } from './letter'
 
@@ -39,8 +41,8 @@ const refuseClosedDays: CollectionBeforeValidateHook = async ({ data, operation,
 export const Reservations: CollectionConfig = {
   slug: 'reservations',
   hooks: {
-    beforeValidate: [refuseClosedDays, refuseOutsideHours, recordConsent],
-    beforeChange: [setLetterCode, refuseFullTimes],
+    beforeValidate: [checkGuest, checkBooking, refuseClosedDays, refuseOutsideHours, recordConsent],
+    beforeChange: [setLetterCode, refuseFullTimes, saveGuest],
     afterChange: [sendReservationTelegramNotification],
   },
   access: {
@@ -73,6 +75,7 @@ export const Reservations: CollectionConfig = {
       type: 'relationship',
       relationTo: 'customers',
     },
+    ...guestFields,
 
     {
       name: 'reservationDateTime',

@@ -52,7 +52,7 @@ export const formatReservationNotification = ({
 
   return [
     `[${valueOrFallback(branch?.name)}]`,
-    valueOrFallback(customer?.customerName),
+    valueOrFallback(reservation.guestName || customer?.customerName),
     valueOrFallback(customer?.customerPhone),
     `${reservation.numberOfGuests} pax`,
     time,
@@ -74,7 +74,7 @@ export const formatContactNotification = ({
     "✉️ New contact message",
     "",
     `Branch: ${valueOrFallback(branch?.name)}`,
-    `Customer: ${valueOrFallback(customer?.customerName)}`,
+    `Customer: ${valueOrFallback(contactMessage.guestName || customer?.customerName)}`,
     `Phone: ${valueOrFallback(customer?.customerPhone)}`,
     `Message: ${valueOrFallback(contactMessage.message)}`,
   ].join("\n");

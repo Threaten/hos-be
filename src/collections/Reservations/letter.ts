@@ -80,7 +80,8 @@ export const letterEndpoint: Endpoint = {
     return Response.json(
       {
         code,
-        name: customer?.customerName ?? null,
+        // The name typed for this booking: a phone number alone must not bring up someone's name
+        name: booking.guestName || customer?.customerName || null,
         phone: maskPhone(customer?.customerPhone),
         reservationDateTime: booking.reservationDateTime,
         numberOfGuests: booking.numberOfGuests,

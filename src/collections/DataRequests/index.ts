@@ -1,6 +1,7 @@
 import type { CollectionAfterChangeHook, CollectionBeforeValidateHook, CollectionConfig } from "payload";
 import { anyone } from "@/access/roles";
 import { allowAt, hideUnless } from "@/access/permissions";
+import { cleanName, openBranch, refuse } from "@/fields/guest";
 import { sendZaloMessage } from "@/utilities/zalo";
 
 /**
@@ -16,9 +17,18 @@ export const REQUEST_TYPES = [
   { label: "Something else", value: "other" },
 ] as const;
 
-/** The website may only send the guest's own fields; the status starts at New */
-const publicDefaults: CollectionBeforeValidateHook = ({ data, operation, req }) => {
+/**
+ * The website may only send the guest's own fields; the status starts at New. Any country's phone number is
+ * accepted: the law gives everyone this right, not only guests with a Vietnamese number.
+ */
+const publicDefaults: CollectionBeforeValidateHook = async ({ data, operation, req }) => {
   if (operation !== "create" || req.user || !data) return data;
+  const name = cleanName(data.name);
+  if (!name) throw refuse("Please give your name.");
+  const digits = typeof data.phone === "string" && /^[\d\s+().-]+$/.test(data.phone) ? data.phone.replace(/\D/g, "") : "";
+  if (digits.length < 8 || digits.length > 15) throw refuse("Please give a valid phone number.");
+  if (data.branch) await openBranch(req, data.branch);
+  data.name = name;
   data.status = "new";
   data.handlingNote = undefined;
   return data;

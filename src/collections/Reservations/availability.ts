@@ -67,7 +67,7 @@ const asWebBooking = (d: Reservation): WebBooking => ({
   day: restaurantDateKey(d.reservationDateTime),
   start: minuteOf(d.reservationDateTime),
   guests: d.numberOfGuests,
-  name: (d.customer as Customer | null)?.customerName ?? '',
+  name: d.guestName || (d.customer as Customer | null)?.customerName || '',
 })
 
 // ─── Full times ──────────────────────────────────────────────────────────────

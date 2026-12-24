@@ -20,7 +20,7 @@ export const externalUsersLogin: Endpoint = {
     }
     const { password, tenantSlug, tenantDomain, username } = data
 
-    if (!username || !password) {
+    if (!username || !password || typeof username !== 'string' || typeof password !== 'string') {
       throw new APIError('Username and Password are required for login.', 400, null, true)
     }
 
@@ -30,16 +30,19 @@ export const externalUsersLogin: Endpoint = {
         where: tenantDomain
           ? {
               domain: {
-                equals: tenantDomain,
+                equals: String(tenantDomain),
               },
             }
           : {
               slug: {
-                equals: tenantSlug,
+                equals: String(tenantSlug ?? ''),
               },
             },
       })
     ).docs[0]
+    if (!fullTenant) {
+      throw new APIError('Unable to login with the provided username and password.', 400, null, true)
+    }
 
     const foundUser = await req.payload.find({
       collection: 'users',

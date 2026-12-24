@@ -992,6 +992,11 @@ export interface Customer {
 export interface Reservation {
   id: string;
   customer?: (string | null) | Customer;
+  /**
+   * The name typed on the website. It can differ from the customer's when a phone number is shared.
+   */
+  guestName?: string | null;
+  guestPhone?: string | null;
   reservationDateTime: string;
   numberOfGuests: number;
   specialRequests?: string | null;
@@ -1023,6 +1028,11 @@ export interface Reservation {
 export interface ContactMessage {
   id: string;
   customer?: (string | null) | Customer;
+  /**
+   * The name typed on the website. It can differ from the customer's when a phone number is shared.
+   */
+  guestName?: string | null;
+  guestPhone?: string | null;
   message?: string | null;
   branch: string | Tenant;
   status: 'Pending' | 'Confirmed' | 'Cancelled';
@@ -1914,6 +1924,8 @@ export interface CustomersSelect<T extends boolean = true> {
  */
 export interface ReservationsSelect<T extends boolean = true> {
   customer?: T;
+  guestName?: T;
+  guestPhone?: T;
   reservationDateTime?: T;
   numberOfGuests?: T;
   specialRequests?: T;
@@ -1952,6 +1964,8 @@ export interface ClosedDaysSelect<T extends boolean = true> {
  */
 export interface ContactMessagesSelect<T extends boolean = true> {
   customer?: T;
+  guestName?: T;
+  guestPhone?: T;
   message?: T;
   branch?: T;
   status?: T;

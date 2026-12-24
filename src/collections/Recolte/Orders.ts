@@ -352,7 +352,7 @@ export const RecolteOrders: CollectionConfig = {
           type: "text",
           required: true,
           admin: { width: "33%" },
-          validate: (v: unknown) => /^\+?[0-9 .-]{8,15}$/.test(String(v ?? "").trim()) || "Please give a phone number.",
+          validate: (v: unknown) => (/^\+?[0-9 .-]{8,20}$/.test(String(v ?? "").trim()) && digits(v).length >= 8 && digits(v).length <= 15) || "Please give a phone number.",
         },
         { name: "email", type: "email", admin: { width: "33%" } },
       ],
