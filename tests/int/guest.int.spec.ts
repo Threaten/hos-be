@@ -7,10 +7,20 @@ describe("names and phone numbers", () => {
     expect([" An ", "Nguyễn  Văn A", "Lê"].map(cleanName)).toEqual(["An", "Nguyễn Văn A", "Lê"]);
     expect(["", " ", "A", "12345", "...", "x".repeat(121), null, { $ne: "" }].map(cleanName)).toEqual(Array(8).fill(null));
   });
+  it("takes other countries' numbers with their country code, and never a wrong Vietnamese one", () => {
+    expect(["+1 (415) 555-2671", "0014155552671", "+82 10-1234-5678", "+65 9123 4567", "+33 6 12 34 56 78"].map(cleanPhone)).toEqual([
+      "+14155552671",
+      "+14155552671",
+      "+821012345678",
+      "+6591234567",
+      "+33612345678",
+    ]);
+    expect(["+84 912 345", "+84 112 345 678", "+0 123 456 789", "+1 234", `+1${"2".repeat(15)}`, "++14155552671"].map(cleanPhone)).toEqual(Array(6).fill(null));
+  });
   it("writes one number one way", () => {
     expect(["0912345678", "0912 345 678", "0912.345.678", "+84 912 345 678", "84912345678", "0084912345678", "+84 (0)912-345-678"].map(cleanPhone)).toEqual(Array(7).fill("0912345678"));
     expect(cleanPhone("028 3822 1234")).toBe("02838221234");
-    expect(["", "0912", "09123456789", "0112345678", "+1 415 555 2671", "abc", { $ne: "" }].map(cleanPhone)).toEqual(Array(7).fill(null));
+    expect(["", "0912", "09123456789", "0112345678", "415 555 2671", "abc", { $ne: "" }].map(cleanPhone)).toEqual(Array(7).fill(null));
   });
 });
 

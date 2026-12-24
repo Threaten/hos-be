@@ -16,11 +16,18 @@ export function cleanName(value: unknown): string | null {
   return name.length >= 2 && name.length <= NAME_MAX && /\p{L}/u.test(name) ? name : null;
 }
 
-/** "+84 912.345.678" → "0912345678"; null when it is not a Vietnamese number. The website has the same rule. */
+/**
+ * One number, one way of writing it, so a guest is found again and can be messaged later:
+ * - Vietnamese numbers, which come first: "+84 912.345.678" → "0912345678"
+ * - other countries, typed with + or 00 and the country code: "+1 (415) 555-2671" → "+14155552671"
+ * Without + or 00 a number is always read as Vietnamese. Null when it is neither. The website has the same rule.
+ */
 export function cleanPhone(value: unknown): string | null {
   if (typeof value !== "string" || value.length > 40) return null;
-  const phone = value.trim().replace(/[\s.()-]/g, "").replace(/^(?:\+|00)?84(?=0?[2-9])0?/, "0");
-  return /^0[35789]\d{8}$/.test(phone) || /^02\d{9}$/.test(phone) ? phone : null;
+  const typed = value.trim().replace(/[\s.()-]/g, "").replace(/^00/, "+");
+  const phone = typed.replace(/^\+?84(?=0?[2-9])0?/, "0");
+  if (/^0[35789]\d{8}$/.test(phone) || /^02\d{9}$/.test(phone)) return phone;
+  return /^\+(?!84)[1-9]\d{7,14}$/.test(typed) ? typed : null;
 }
 
 export const guestFields: Field[] = [
@@ -42,7 +49,7 @@ export async function findCustomer(req: PayloadRequest, phone: string) {
   const { docs } = await req.payload.find({
     collection: "customers",
     // +84 for numbers typed into the admin that way
-    where: { customerPhone: { in: [phone, `+84${phone.slice(1)}`] } },
+    where: { customerPhone: { in: phone.startsWith("0") ? [phone, `+84${phone.slice(1)}`] : [phone] } },
     limit: 1,
     depth: 0,
     overrideAccess: true,
